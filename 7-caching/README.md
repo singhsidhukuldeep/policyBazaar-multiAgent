@@ -59,13 +59,7 @@ Open your **baseline** experiment from chapter 6 in LangSmith, open one row's tr
 ### 7.2 Find the candidates with subagents 🗺️
 
 ```text
-/plan Each search_policy_wording step takes more than a second, but searching 132 clauses in memory should take milliseconds, and we're making far more embedding requests than we have clauses. Find out why, but don't change anything.
-
-Use three Explore subagents in parallel, one per area: the first on src/claim_copilot/config.py and data.py; the second on tools.py and the agents, so specialists.py, supervisor.py, writer.py and compliance.py; and the third on app.py, cli.py and evals/.
-
-Each one lists every function that does expensive work which could give the same result on every call within one process, like reading files, building indexes, calling an embedding model, creating model clients or building agents, with the file:line, how often it runs for one customer question, and roughly what it costs.
-
-Then put their findings together in one table: function, what it costs, calls per question, safe to cache?, and why. A function is NOT safe to cache if its result depends on the customer, the conversation, the time or a setting read at call time, if its arguments aren't hashable, if callers might change the object it returns, or if it's cheap anyway.
+/plan Each policy search takes over a second, but searching 132 clauses in memory should take milliseconds, and we're making far more embedding calls than we have clauses. Find out why, without changing anything. Use three Explore subagents in parallel, one for config.py and data.py, one for tools.py and the agents, and one for app.py, cli.py and evals, to find everything that does expensive work that could be done once per process instead of on every call. Then give me one table: what it is, what it costs, how often it runs per question, whether it's safe to cache, and why. It's not safe if the result depends on the customer, the conversation, the time or a setting read at call time, if the arguments aren't hashable, if callers might change what it returns, or if it's cheap anyway.
 ```
 
 If Claude then asks whether to go ahead with a plan, choose **No, keep planning**. This step only explores. First you check the table, in 7.3.
@@ -82,11 +76,11 @@ Read the table against the safety table in the class notes, and push back where 
 If the table proposes caching something per customer or a setting read at call time, push back. Send whichever applies:
 
 ```text
-You're proposing to cache get_policy_details. Who calls it, and for which customer? What would the second customer see? Take it off the list.
+Why cache get_policy_details? It depends on the customer. What would the second customer see? Take it off the list.
 ```
 
 ```text
-guardrails_enabled() and tracing_enabled() read .env at call time on purpose, and the tests change them with monkeypatch. Don't cache those.
+Leave guardrails_enabled() and tracing_enabled() alone. They read .env on purpose every time, and the tests rely on that.
 ```
 
 Write down your final list: what you will cache, and what you will **not** cache and why.
@@ -96,11 +90,7 @@ Write down your final list: what you will cache, and what you will **not** cache
 When the list is right, switch the mode back, with the mode selector under the prompt box. Then:
 
 ```text
-Okay, cache exactly the functions we agreed on with functools.lru_cache, and nothing else. Add a one-line comment where it helps a reader see why a cache is safe.
-
-Then add tests/test_caching.py with three tests. One that fails if the policy index is embedded more than once over three searches: replace the embedding model with a counting fake built on langchain_core.embeddings.DeterministicFakeEmbedding, and clear the index cache before and after the test so other tests aren't affected. One that checks the customer tools aren't cached. And one that checks a setting read at call time, for example LANGSMITH_TRACING, still takes effect when the environment changes.
-
-Then run /self-verify.
+Okay, cache exactly what we agreed on with functools.lru_cache, nothing else, with a short comment where it helps. Then add tests/test_caching.py: one test that fails if the clause index gets embedded more than once over three searches (use a counting fake embedding model, and clear the cache before and after), one that the customer tools aren't cached, and one that a setting like LANGSMITH_TRACING still takes effect when it changes. Then run /self-verify.
 ```
 
 ### 7.5 Prove nothing has gone wrong
@@ -108,7 +98,7 @@ Then run /self-verify.
 Three checks, from cheapest to most convincing:
 
 ```text
-Let's prove nothing broke. Run the offline tests, the live test for Amit, and the policy agent experiment again, called cached. Tell me how each one went, with the experiment's averages and its link.
+Let's check nothing broke: run the offline tests, the live test for Amit, and the experiment again as cached. Show me each result, with the experiment's averages and link.
 ```
 
 In LangSmith, compare **cached** with **baseline** (Datasets & Experiments → claim-copilot-policy-agent → select both → Compare):
@@ -119,13 +109,13 @@ In LangSmith, compare **cached** with **baseline** (Datasets & Experiments → c
 ### 7.6 Ask an independent reviewer
 
 ```text
-Can you get the design-hat subagent to review my uncommitted caching change? For each cache: could it return stale data, share a mutable object between callers, hide a setting that's meant to be read at call time, or keep personal data in memory? And is anything cached that's cheap anyway?
+Ask the design-hat subagent to review my caching change. Could any cache serve stale data, share an object that callers change, hide a setting that should be read every time, or keep personal data around? And is anything cached that's cheap anyway?
 ```
 
 Then commit:
 
 ```text
-Let's commit, with a message that summarises the caching change.
+Commit it, with a message that sums up the caching change.
 ```
 
 ---

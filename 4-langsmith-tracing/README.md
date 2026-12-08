@@ -70,7 +70,7 @@ LANGSMITH_AGENT_ENVIRONMENT=local
 Run Amit's claim again:
 
 ```text
-Ask the copilot this question again as customer CUST-1001, and show me the final decision:
+Ask this again as Amit, CUST-1001, and show me the final decision:
 My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
 ```
 
@@ -84,9 +84,7 @@ Open https://smith.langchain.com, choose the agent **claim-copilot**, environmen
 ### 4.2 Make every run easy to find
 
 ```text
-Now I want every run to be easy to find in LangSmith, and easy to rate later. Tracing is already on through .env. In src/claim_copilot/app.py, give each graph run a config with a run_name, so "claim question" for ask, "customer reply" and "officer review"; tags, "claim-copilot" and the model name from config.py; metadata with the "customer_id" and the "thread_id"; and a run_id we generate ourselves with uuid4. Also give Turn a new field, run_id: the run that produced it.
-
-Don't add any LangSmith API calls yet, and keep everything working when tracing is off. Then run the offline tests, ask Amit's knee question once as customer CUST-1001, and tell me its run_id.
+I want every run to be easy to find in LangSmith. Tracing is already on. In app.py, give each run a readable name (claim question, customer reply, officer review), tags with claim-copilot and the model name, the customer and thread IDs as metadata, and a run ID we generate ourselves, and put that run_id on each Turn. No LangSmith API calls yet, and it has to keep working with tracing off. Then run the offline tests, ask Amit's knee question once, and give me its run_id.
 ```
 
 **You should see:** the newest trace is now titled **claim question**, carries the tags `claim-copilot` and `gpt-6-luna`, and has `customer_id: CUST-1001` in its metadata.
@@ -94,13 +92,7 @@ Don't add any LangSmith API calls yet, and keep everything working when tracing 
 ### 4.3 Find the officer's loop in a trace
 
 ```text
-Ask this question as customer CUST-1002, and you play the claims officer, R. Menon. When the draft waits for you, send it back with the feedback below, and when the revision comes back, approve it. Show me the final decision.
-
-Here's the question:
-My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
-
-And here's the officer's feedback:
-The customer called: the knee was injured in a road accident last week. Re-check the waiting period.
+Ask Neha's knee question as CUST-1002 and play the officer, R. Menon: send it back saying "The customer called: the knee was injured in a road accident last week. Re-check the waiting period.", then approve the revision. Show me the final decision.
 ```
 
 In LangSmith, open the trace named **officer review** and follow the feedback: `human_review` → `supervisor` → `claim_estimator` → `decision_writer` → `compliance_reviewer` → `human_review`. Then open the **Threads** view: the question and the review appear as one conversation.

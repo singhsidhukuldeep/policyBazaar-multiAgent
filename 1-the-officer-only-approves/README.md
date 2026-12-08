@@ -40,7 +40,7 @@ In Plan mode 🗺️ Claude Code can read files and think, but it cannot edit or
 ### 1.0 Check your setup
 
 ```text
-Hey, before we start, can you check this codebase is ready? Run the offline tests and then show me the demo customers.
+Hey, can you check this codebase is ready? Run the offline tests and show me the demo customers.
 ```
 
 **You should see:** `19 passed, 5 deselected`, then a table of 10 customers.
@@ -48,11 +48,7 @@ Hey, before we start, can you check this codebase is ready? Run the offline test
 ### 1.1 Tour the codebase 🗺️
 
 ```text
-/plan So, Claude Code built this codebase from my prototype notebook and a one-page PRD, and before I change anything I want to understand it. Read README.md and CLAUDE.md, then skim through src/claim_copilot/.
-
-Then explain it to me in plain words, no code. First, what happens step by step when a customer asks a question: which agent runs when, and who decides. Second, where does a person step in, and what can each person do at that point. Third, which parts are plain Python, so certain, and which are model calls, so judgement.
-
-Point me to the file:line for each step, keep it under 300 words, and don't change any file.
+/plan Claude built this codebase from my notebook and a short PRD, so walk me through it before I change anything. In plain words, no code: what happens when a customer asks a question, which agent runs when, where a person steps in and what they can do there, and which parts are plain Python and which are model calls. Give me file:line for each step, keep it under 300 words, and don't change anything.
 ```
 
 **You should see:** supervisor → customer_agent → policy_expert → claim_estimator → decision_writer → compliance_reviewer, then `human_review` if the claim is rejected. The calculator and the compliance rules are plain Python.
@@ -62,7 +58,7 @@ This prompt starts with `/plan`, so Claude answers in Plan mode and can't change
 ### 1.2 Run one claim
 
 ```text
-Ask the copilot this question as customer CUST-1001, and show me each agent's report as it comes in, then the final decision:
+Ask the copilot this as Amit, customer CUST-1001, and show me what each agent says, then the final decision:
 My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
 ```
 
@@ -73,11 +69,9 @@ My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,0
 Neha's policy is only 14 months old, so the same surgery is rejected and goes to a claims officer. You are the officer, and you disagree:
 
 ```text
-Now ask this question as customer CUST-1002. When it stops and waits for the claims officer, reply as the officer with exactly this text:
-NO, do not send this. It was a road accident, recheck the waiting period.
+Now ask this as Neha, customer CUST-1002. When it waits for the claims officer, reply as the officer with exactly: NO, do not send this. It was a road accident, recheck the waiting period.
 Then show me the final decision.
 
-Here's the question:
 My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
 ```
 
@@ -86,12 +80,8 @@ Look at **Signed off by** in the final decision.
 Now object the "proper" way, with a structured reply:
 
 ```text
-Let's try that again, same question, same customer, CUST-1002. This time reply as the officer with exactly this JSON:
-{"officer": "R. Menon", "approved": false, "feedback": "It was a road accident."}
-And show me the final decision.
-
-Here's the question again:
-My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
+Same question again, but this time the officer replies with this JSON: {"officer": "R. Menon", "approved": false, "feedback": "It was a road accident."}
+What's the final decision?
 ```
 
 **You should see:** the rejection goes to the customer, *signed off by R. Menon*. The objection vanished.
@@ -99,9 +89,7 @@ My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,0
 ### 1.4 Find out why 🗺️
 
 ```text
-/plan Something's wrong with the claims officer's review. I reproduced it: the officer replied "NO, do not send this. It was a road accident, recheck the waiting period." and the customer still got the rejection, "signed off by NO, do not send this...". And when the officer replied with {"officer": "R. Menon", "approved": false}, it got signed off by R. Menon.
-
-Don't change anything yet, just investigate. Trace the officer's reply from the CLI all the way to the graph state: every function it goes through, with file:line. Tell me exactly why every reply turns into a sign-off, and what happens to keys like "approved": false. After a sign-off, can the draft ever go back to the team? Show me the graph edge that decides that. And list every place that would have to change so an officer can approve, edit, or send the draft back with feedback the team actually acts on.
+/plan Something's off. The officer said NO and the rejection still went out, signed off by "NO, do not send this...", and the reply with "approved": false got signed off by R. Menon. Don't fix anything yet. Show me, with file:line, where the officer's reply goes from the command line to the graph, why every reply ends up as a sign-off, whether a draft can ever go back to the team after that, and what we'd have to change so the officer can approve, edit, or send it back with feedback.
 ```
 
 **You should see:** in `humans.py`, a plain-text reply becomes `{"officer": reply}`, and only the `officer` key is ever read. In `graph.py`, the only edge out of `human_review` goes to the end. There is no road back to the team.

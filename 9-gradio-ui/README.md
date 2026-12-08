@@ -28,21 +28,13 @@ This page has no login: anyone who can open it can pick any customer and act as 
 ### 9.1 Build it
 
 ```text
-Let's add a demo web UI in src/claim_copilot/ui.py, with Gradio 6. It's already installed, in the "ui" dependency group. Start it with a `copilot-ui` command, a script in pyproject.toml.
-
-On the left, the customer chat: a dropdown of the 10 customers; a Chatbot with like/dislike buttons that record customer_helpful feedback on the run that produced that answer; and a message box that asks a new question, or answers the team's question when the team is waiting for the customer.
-
-On the right, the claims officer's desk, only visible when a draft waits for review: the reason, the draft, the team's note_to_officer, the open issues, and controls to approve, edit, or send back with feedback. No action and no officer name are pre-filled: the officer must choose.
-
-Below, a collapsible panel with the team conversation.
-
-Use only the Copilot service layer, no business logic in the UI. Set analytics_enabled=False on gr.Blocks, and bind it to 127.0.0.1.
+Let's add a small demo web page with Gradio, in src/claim_copilot/ui.py, started with a copilot-ui command. Gradio is already installed. The customer chat on the left: pick one of the 10 customers, chat, and thumbs up or down that record customer_helpful on the right run. The officer's desk on the right, only when a draft is waiting: the draft, the reason, the team's note and the open issues, with approve, edit or send back, and nothing pre-selected. The team conversation underneath, collapsible. No business logic in the UI, only the Copilot class. Turn Gradio's analytics off and bind it to 127.0.0.1.
 ```
 
 ### 9.2 Try it
 
 ```text
-Start the web UI in the background and tell me the address to open. Leave it running until I tell you to stop.
+Start the web UI in the background and give me the address. Leave it running until I say stop.
 ```
 
 Open http://127.0.0.1:7860 in your browser. Choose Neha (CUST-1002), ask her knee replacement question, and watch the officer's desk appear. Send the draft back with the road-accident feedback, approve the revision, and rate the answer with a thumb. Find the rating in LangSmith. When you are done:

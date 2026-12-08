@@ -40,27 +40,13 @@ Is that the right call? For feedback, yes: losing a rating is acceptable. For a 
 ### 5.1 Build it
 
 ```text
-Now let's record feedback from customers and claims officers in LangSmith, on the run that produced each answer.
-
-Make a new module, src/claim_copilot/feedback.py, that records feedback on a run with langsmith.Client().create_feedback(run_id, key=..., ...). Pass address=langsmith.address.address_from_env(), because feedback without a project or address is deprecated, and pass trace_id=run_id: our runs are the roots of their traces, and with trace_id LangSmith queues the feedback in the background, so nobody waits for it. When tracing is off, do nothing. When LangSmith fails, log a warning and carry on. Feedback must never break or slow down a conversation.
-
-Copilot.give_feedback(run_id, helpful: bool, comment=None) records the key "customer_helpful", with score 1 or 0 and the comment, on that run, meaning a turn's run_id. Every officer action gets recorded as the key "officer_action", with the value approve / edit / send_back and their feedback as the comment, on the run that produced the draft the officer reviewed.
-
-In `copilot chat`, after each final answer, ask "Was this answer helpful? [y/n, Enter to skip]" and then an optional comment. And in `copilot ask`, add `--helpful yes|no` and an optional `--comment TEXT`, which rate the final answer the same way, so a rating can be given in one command.
-
-Write offline tests with LangSmith replaced by a fake: nothing is sent when tracing is off, a LangSmith error doesn't raise, and the right key and run are used. Describe what's recorded, and when, under "How it behaves" in README.md. Then run /self-verify.
+Now let's record feedback in LangSmith. Add a feedback.py that attaches feedback to the run that produced an answer, with create_feedback, trace_id set to the run ID and address_from_env(), so it's queued in the background. It must never break or slow down a conversation: do nothing when tracing is off, and only log a warning if LangSmith fails. Customer ratings go in as customer_helpful, 1 or 0 with a comment, through a Copilot.give_feedback; every officer action goes in as officer_action on the run the officer reviewed. In copilot chat, ask after each answer whether it was helpful, and in copilot ask, add --helpful yes or no with an optional --comment. Add offline tests with a fake LangSmith, update the README, and run /self-verify.
 ```
 
 ### 5.2 Rate an answer, and find your rating
 
 ```text
-Ask this question as customer CUST-1001, then record the customer's rating of the answer: not helpful, with the comment below. Show me the final decision and whether the rating was recorded.
-
-Here's the question:
-My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
-
-And the comment:
-I wanted to know what I pay, not only what you pay.
+Ask Amit's knee question as CUST-1001, then rate the answer as not helpful, with the comment "I wanted to know what I pay, not only what you pay." Show me the decision and whether the rating was saved.
 ```
 
 In LangSmith, open the newest **claim question** trace and its **Feedback** tab: `customer_helpful: 0`, with your comment.
@@ -68,13 +54,7 @@ In LangSmith, open the newest **claim question** trace and its **Feedback** tab:
 ### 5.3 Find an officer's action
 
 ```text
-Ask this question as customer CUST-1002, and you play the claims officer, R. Menon. When the draft waits for you, send it back with the feedback below, and when the revision comes back, approve it. Show me the final decision.
-
-Here's the question:
-My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
-
-And here's the officer's feedback:
-The customer called: the knee was injured in a road accident last week. Re-check the waiting period.
+Ask Neha's knee question as CUST-1002 and play the officer, R. Menon: send it back saying "The customer called: the knee was injured in a road accident last week. Re-check the waiting period.", then approve the revision. Show me the final decision.
 ```
 
 In LangSmith, find `officer_action: send_back` on the **claim question** run: the run that produced the draft the officer rejected.
