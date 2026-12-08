@@ -102,7 +102,7 @@ Review the plan before approving it:
 ### Step 3 · Scaffold the project with uv
 
 ```text
-Scaffold the project as planned: pyproject.toml managed by uv (Python 3.12, the pinned versions from the notebook's install cell, a `copilot` script, pytest and ruff as dev dependencies, a `live` pytest marker that is skipped by default), .python-version, .gitignore (.env, .venv, caches), and .env.example documenting every setting the code reads. Run uv sync --all-extras and show me the result.
+Scaffold the project as planned: pyproject.toml managed by uv (Python 3.12, the pinned versions from the notebook's install cell, a `copilot` script, pytest and ruff as dev dependencies, a `live` pytest marker that is skipped by default), .python-version, .gitignore (.env, .venv, caches), and .env.example documenting every setting the code reads. Run uv sync and show me the result.
 ```
 
 ### Step 4 · Port the code, one module at a time

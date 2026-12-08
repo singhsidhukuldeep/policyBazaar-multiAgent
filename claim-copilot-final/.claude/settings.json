@@ -24,7 +24,9 @@
       "PowerShell(git log *)",
       "PowerShell(uv run python -m evals.*)",
       "Bash(uv run copilot-ui)",
-      "PowerShell(uv run copilot-ui)"
+      "PowerShell(uv run copilot-ui)",
+      "Bash(uv sync)",
+      "PowerShell(uv sync)"
     ],
     "ask": [
       "Bash(uv add *)",

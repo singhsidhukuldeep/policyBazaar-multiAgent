@@ -69,8 +69,8 @@ powershell -c "irm https://astral.sh/uv/install.ps1 | iex"               # Windo
 # 2. Your settings: copy the template, then open .env and paste your keys
 cp .env.example .env              # Windows: copy .env.example .env
 
-# 3. Install everything (Python 3.12, the libraries, the optional extras)
-uv sync --all-extras
+# 3. Install everything (Python 3.12 and every library)
+uv sync
 
 # 4. Check it works (no API key needed for this one)
 uv run pytest

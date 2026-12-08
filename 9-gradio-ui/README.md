@@ -28,7 +28,7 @@ This page has no login: anyone who can open it can pick any customer and act as 
 ### 9.1 Build it
 
 ```text
-Add a demo web UI in src/claim_copilot/ui.py with Gradio 6 (already installed, in the "ui" extra), started with a `copilot-ui` command (a script in pyproject.toml).
+Add a demo web UI in src/claim_copilot/ui.py with Gradio 6 (already installed, in the "ui" dependency group), started with a `copilot-ui` command (a script in pyproject.toml).
 - Left: the customer chat. A dropdown of the 10 customers; a Chatbot with like/dislike buttons that record customer_helpful feedback on the run that produced that answer; a message box that asks a new question, or answers the team's question when the team is waiting for the customer.
 - Right: the claims officer's desk, visible only when a draft waits for review: the reason, the draft, the team's note_to_officer, the open issues, and controls to approve, edit, or send back with feedback. No action and no officer name are pre-filled: the officer must choose.
 - Below: a collapsible panel with the team conversation.

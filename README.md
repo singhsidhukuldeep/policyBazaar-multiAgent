@@ -39,7 +39,7 @@ Works on Windows 10/11, macOS and Linux.
 
 ### uv: Python and dependencies in one tool
 
-[uv](https://docs.astral.sh/uv/) installs the right Python (3.12, from `.python-version`) and every dependency into a project-local `.venv`, exactly as pinned in `uv.lock`, so every machine gets the same environment. `uv sync` builds or updates that environment; `uv run <command>` runs a command inside it, so you never activate anything. Dependencies are declared in `pyproject.toml`: the main ones, two *extras* (`guardrails`, `ui`) and a `dev` group (pytest, ruff, openevals). Always sync with `uv sync --all-extras`: a plain `uv sync` removes the extras. Add a library with `uv add NAME --no-sync` followed by `uv sync --all-extras`, never `pip install`.
+[uv](https://docs.astral.sh/uv/) installs the right Python (3.12, from `.python-version`) and every dependency into a project-local `.venv`, exactly as pinned in `uv.lock`, so every machine gets the same environment. `uv sync` builds or updates that environment; `uv run <command>` runs a command inside it, so you never activate anything. Dependencies are declared in `pyproject.toml`: the main ones, plus dependency groups that are installed by default (`dev` with pytest, ruff and openevals; `guardrails`; `ui`), so `uv sync` and `uv run` always give you the full set. Add a library with `uv add NAME`, never `pip install`.
 
 ```shell
 # macOS / Linux
@@ -66,12 +66,12 @@ cp .env.example .env
 ### Install and check
 
 ```shell
-uv sync --all-extras
+uv sync
 uv run pytest
 uv run copilot ask "My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1001
 ```
 
-- `uv sync --all-extras` installs Python 3.12 and everything, including both extras (a few minutes the first time).
+- `uv sync` installs Python 3.12 and every library the course needs (a few minutes the first time).
 - `uv run pytest` must end with **`19 passed, 5 deselected`**. These are the offline tests: no key, no network, about a second. The 5 deselected ones are live tests (`uv run pytest -m live`), which call the real model.
 - The question takes 30 to 60 seconds and should end with **`partially_covered`** and **Rs 2,00,000**. If it does, you are ready.
 
@@ -107,7 +107,7 @@ Then open the **`claim-copilot`** folder in VS Code (not the outer folder: Claud
 Ask Claude Code, in `claim-copilot`:
 
 ```text
-Replace my src/, tests/, evals/, docs/, pyproject.toml, uv.lock and CLAUDE.md with the versions in ../claim-copilot-final, and copy ../claim-copilot-final/.claude/agents and ../claim-copilot-final/.claude/skills into my .claude/. Keep my .env. Then run uv sync --all-extras and uv run pytest.
+Replace my src/, tests/, evals/, docs/, pyproject.toml, uv.lock and CLAUDE.md with the versions in ../claim-copilot-final, and copy ../claim-copilot-final/.claude/agents and ../claim-copilot-final/.claude/skills into my .claude/. Keep my .env. Then run uv sync and uv run pytest.
 ```
 
 Allow it to read the folder next to yours. If you catch up before chapter 8, set `GUARDRAILS_ENABLED=false` in `.env` until chapter 8. The finished version already contains chapter 7's caches; if you catch up before it, do chapter 7 as a review of those caches.

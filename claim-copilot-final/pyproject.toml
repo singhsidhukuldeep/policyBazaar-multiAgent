@@ -19,22 +19,24 @@ dependencies = [
     "numpy>=2",
 ]
 
-# The demo web UI is optional: `uv sync --all-extras`, then `uv run copilot-ui`.
-[project.optional-dependencies]
-ui = [
-    "gradio==6.*",
-]
-
 [project.scripts]
 copilot = "claim_copilot.cli:main"
 copilot-ui = "claim_copilot.ui:main"
 
+# Installed by default (see default-groups below), so `uv sync` and `uv run` always give the full set.
 [dependency-groups]
 dev = [
     "openevals==0.2.*",
     "pytest>=8",
     "ruff>=0.6",
 ]
+# The demo web UI (`uv run copilot-ui`).
+ui = [
+    "gradio==6.*",
+]
+
+[tool.uv]
+default-groups = ["dev", "ui"]
 
 [tool.uv.sources]
 en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }

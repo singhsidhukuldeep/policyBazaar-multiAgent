@@ -69,7 +69,7 @@ Design:
 - Switch off Guardrails AI's usage metrics. GUARDRAILS_ENABLED=false in .env switches all guardrails off.
 - In app.py: every customer message (ask and reply_as_customer) goes through check_input before the graph. If it is blocked, return a Turn with a new status "blocked" and the refusal in decision.answer, and do not run the graph. Every message a customer reads (the final answer, and the team's question to them) goes through check_output. Put what the guards did in Turn.guard_notes, print it in the CLI, and add the input guard's notes to the run's LangSmith metadata.
 - Offline tests, with the Moderation API replaced by a stand-in. Describe the guardrails under "How it behaves" in README.md.
-- The libraries are already installed (uv sync --all-extras): move them from the "guardrails" extra to the main dependencies in pyproject.toml.
+- The libraries are already installed, in the "guardrails" dependency group of pyproject.toml: move them to the main dependencies, delete that group, and remove it from default-groups under [tool.uv].
 ```
 
 ### 8.3 Build it

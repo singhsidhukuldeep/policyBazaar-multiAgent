@@ -8,7 +8,7 @@ Guidance for Claude Code in this repository. Read README.md for the full picture
 
 ## Commands
 
-- Install, or re-sync after any dependency change: `uv sync --all-extras`. Always with `--all-extras`: a plain `uv sync` removes the guardrails and UI libraries.
+- Install: `uv sync` (every library, including the dependency groups that are installed by default)
 - Offline tests (no key, ~2 s, must stay green): `uv run pytest`
 - Live tests (real model, a few cents, ~6 min): `uv run pytest -m live` (one: `-k neha`)
 - Lint and format: `uv run ruff check .`, then `uv run ruff format .` (two commands: Windows PowerShell 5 has no `&&`)
@@ -17,7 +17,7 @@ Guidance for Claude Code in this repository. Read README.md for the full picture
 - Web UI: `uv run copilot-ui`
 - Evaluate the policy agent (a LangSmith experiment, about a minute): `uv run python -m evals.policy_expert NAME`
 - Verify a change: `/self-verify` (add `live` for live tests). Independent review: `/review-panel <what changed>`.
-- Add a dependency: `uv add NAME --no-sync`, then `uv sync --all-extras` (never pip install; a plain `uv add` also removes the extras)
+- Add a dependency: `uv add NAME` (never pip install)
 
 ## Map
 

@@ -66,7 +66,7 @@ In VS Code on `claim-copilot`, paste into Claude Code:
 Check this codebase is ready for a session: install everything, run the offline tests, show me the demo customers, and run the live tests for Amit and Neha.
 ```
 
-🔧 **Claude should run:** `uv sync --all-extras` · `uv run pytest` · `uv run copilot customers` · `uv run pytest -m live -k "amit or neha"`
+🔧 **Claude should run:** `uv sync` · `uv run pytest` · `uv run copilot customers` · `uv run pytest -m live -k "amit or neha"`
 
 You should see `19 passed, 5 deselected`, the 10 customers, then `2 passed` after about 80 seconds.
 
@@ -78,7 +78,7 @@ Then open a second VS Code window on `claim-copilot-final` and paste into Claude
 Check the finished codebase is ready: install everything, run the offline tests and the live officer tests, and run one policy agent experiment named dry-run. Then start the web UI in the background and give me the address to open.
 ```
 
-🔧 **Claude should run:** `uv sync --all-extras` · `uv run pytest` · `uv run pytest -m live -k officer` · `uv run python -m evals.policy_expert dry-run` · `uv run copilot-ui (in the background)`
+🔧 **Claude should run:** `uv sync` · `uv run pytest` · `uv run pytest -m live -k officer` · `uv run python -m evals.policy_expert dry-run` · `uv run copilot-ui (in the background)`
 
 You should see `114 passed, 9 deselected`; `2 passed`; an experiment with its averages and a LangSmith link; and the UI's address, http://127.0.0.1:7860. Open it, try Neha, then paste:
 
@@ -1228,7 +1228,7 @@ Design:
 - Switch off Guardrails AI's usage metrics. GUARDRAILS_ENABLED=false in .env switches all guardrails off.
 - In app.py: every customer message (ask and reply_as_customer) goes through check_input before the graph. If it is blocked, return a Turn with a new status "blocked" and the refusal in decision.answer, and do not run the graph. Every message a customer reads (the final answer, and the team's question to them) goes through check_output. Put what the guards did in Turn.guard_notes, print it in the CLI, and add the input guard's notes to the run's LangSmith metadata.
 - Offline tests, with the Moderation API replaced by a stand-in. Describe the guardrails under "How it behaves" in README.md.
-- The libraries are already installed (uv sync --all-extras): move them from the "guardrails" extra to the main dependencies in pyproject.toml.
+- The libraries are already installed, in the "guardrails" dependency group of pyproject.toml: move them to the main dependencies, delete that group, and remove it from default-groups under [tool.uv].
 ```
 
 **Read the plan against this list:** Presidio before moderation; Presidio restricted to the listed entities, so rupee amounts are never touched; the two honest sentences kept as tests that must pass; a decision about what happens when the Moderation API is down.
@@ -1298,7 +1298,7 @@ Use the security-hat subagent to review src/claim_copilot/guards.py and how app.
 📋 **PROMPT: copy into Claude Code**
 
 ```text
-Add a demo web UI in src/claim_copilot/ui.py with Gradio 6 (already installed, in the "ui" extra), started with a `copilot-ui` command (a script in pyproject.toml).
+Add a demo web UI in src/claim_copilot/ui.py with Gradio 6 (already installed, in the "ui" dependency group), started with a `copilot-ui` command (a script in pyproject.toml).
 - Left: the customer chat. A dropdown of the 10 customers; a Chatbot with like/dislike buttons that record customer_helpful feedback on the run that produced that answer; a message box that asks a new question, or answers the team's question when the team is waiting for the customer.
 - Right: the claims officer's desk, visible only when a draft waits for review: the reason, the draft, the team's note_to_officer, the open issues, and controls to approve, edit, or send back with feedback. No action and no officer name are pre-filled: the officer must choose.
 - Below: a collapsible panel with the team conversation.
@@ -1367,7 +1367,7 @@ policyBazaar-multiAgent/
 └── claim-copilot-final/          the finished version, for reference and catch-up (this guide lives here)
 ```
 
-**The starter** is the notebook as a codebase, with the same behaviour, including its flaws. All six prompts are character-for-character the notebook's (checked by script). The README's *How it behaves* section lists what the copilot promises, with the expected answers; the live tests check it, and the black-box reviewer tests against it alone. `evals/policy_questions.json` holds the 10 hand-written test questions for chapter 6. Everything later chapters need is preinstalled (the `guardrails` and `ui` extras; `openevals` in the dev group).
+**The starter** is the notebook as a codebase, with the same behaviour, including its flaws. All six prompts are character-for-character the notebook's (checked by script). The README's *How it behaves* section lists what the copilot promises, with the expected answers; the live tests check it, and the black-box reviewer tests against it alone. `evals/policy_questions.json` holds the 10 hand-written test questions for chapter 6. Everything later chapters need is preinstalled: the `guardrails` and `ui` dependency groups and `openevals` (in `dev`) are installed by default, so even a first `uv run` brings them.
 
 **Flaws in the starter, deliberately left in.** Do not fix them before the session:
 
@@ -1459,7 +1459,7 @@ Show me how src/claim_copilot/humans.py differs from the same file in ../claim-c
 
 | What | Result |
 |---|---|
-| Clean install of both folders | succeeds; every extra imports |
+| Clean install of both folders | succeeds; every library imports, even when the first command is `uv run` |
 | Starter offline / live tests | 19 passed in under a second / 5 passed in 3 min 20 s |
 | Final offline / live tests | 114 passed in about 2 s (13 s the very first time) / 9 passed in earlier runs; latest run 8 passed plus one flaky test that then passed 3 out of 3 |
 | One claim question | 30 to 60 s, about a dozen model calls, US$0.002 to $0.004 |

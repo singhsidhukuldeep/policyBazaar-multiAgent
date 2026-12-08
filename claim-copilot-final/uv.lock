@@ -488,22 +488,19 @@ dependencies = [
     { name = "python-dotenv" },
 ]
 
-[package.optional-dependencies]
-ui = [
-    { name = "gradio" },
-]
-
 [package.dev-dependencies]
 dev = [
     { name = "openevals" },
     { name = "pytest" },
     { name = "ruff" },
 ]
+ui = [
+    { name = "gradio" },
+]
 
 [package.metadata]
 requires-dist = [
     { name = "en-core-web-sm", url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" },
-    { name = "gradio", marker = "extra == 'ui'", specifier = "==6.*" },
     { name = "guardrails-ai", specifier = "==0.11.*" },
     { name = "langchain", specifier = "==1.5.*" },
     { name = "langchain-openai", specifier = "==1.8.*" },
@@ -515,7 +512,6 @@ requires-dist = [
     { name = "presidio-anonymizer", specifier = "==2.2.*" },
     { name = "python-dotenv", specifier = ">=1.0" },
 ]
-provides-extras = ["ui"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -523,6 +519,7 @@ dev = [
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },
 ]
+ui = [{ name = "gradio", specifier = "==6.*" }]
 
 [[package]]
 name = "click"
