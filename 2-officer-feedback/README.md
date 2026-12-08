@@ -7,14 +7,14 @@
 
 ## Class notes
 
-### Write one test yourself, before the AI writes any code
+### Own one test, before the AI writes any code
 
-Claude will write tests too, and they will pass. But Claude's tests check **what Claude built**. A test you write *before* the change checks **what you wanted**. It is the one thing in the repository that encodes your intent independently of the AI.
+Claude will write tests too, and they will pass. But Claude's tests check **what Claude built**. A test you decide *before* the change checks **what you wanted**. It is the one thing in the repository that encodes your intent independently of the AI.
 
 So the order is:
 
 1. **Reproduce** the bug (chapter 1).
-2. **Write the acceptance test yourself.** It must fail: that failure proves the bug.
+2. **Decide the acceptance test yourself;** Claude only saves it. It must fail: that failure proves the bug.
 3. **Plan** the change in Plan mode, and review the plan against what you want.
 4. **Build**, and let the tests decide when you are done. Not Claude.
 
@@ -32,11 +32,13 @@ When the officer sends a draft back, LangGraph's `Command(goto="supervisor", upd
 
 ## Do it
 
-### 2.1 Write the acceptance test yourself
+### 2.1 Add the acceptance test that you own
 
-**Do not ask Claude to write this one.** In VS Code, create the file `tests/test_officer_feedback_live.py` (right-click the `tests` folder, *New File*), and paste this in. Read it line by line: it is what you want, written as code.
+**Do not ask Claude to *write* this test: you give it the test, word for word, and Claude only saves it.** Read the test inside the prompt line by line: it is what you want, written as code.
 
-```python
+```text
+Create the file tests/test_officer_feedback_live.py with exactly the content below, character for character. Do not change, improve or reformat anything: a person wrote this test, and it states what we want. Then show me the file.
+
 """Written by a person, before the AI wrote the feature (the claims officer can push back).
 Never let an AI weaken this test to make it pass.
 
@@ -187,7 +189,7 @@ The customer called: the knee was injured in a road accident last week. Re-check
 
 **Common mistakes**
 
-- Asking Claude to write the acceptance test. It will write a test of its own design, and that test will pass.
+- Asking Claude to write the acceptance test, or letting it "fix" yours. It will write a test of its own design, and that test will pass.
 - Approving a plan that sends the feedback only to the writer. The amount never changes, because the estimator never re-runs.
 - Letting "backward compatibility" keep the bug alive: a bare name still approving.
 

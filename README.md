@@ -10,7 +10,7 @@ The claim copilot is a LangGraph multi-agent system that answers *"Will my claim
 |---|---|
 | [`0-prototype-to-codebase/`](0-prototype-to-codebase/README.md) | *(self-study)* How the codebase was made from a prototype notebook and a PRD, with Claude Code |
 | [`1-the-officer-only-approves/`](1-the-officer-only-approves/README.md) | Tour the codebase, and see that the human reviewer can only say yes |
-| [`2-officer-feedback/`](2-officer-feedback/README.md) | Write the acceptance test yourself, then let the officer send drafts back with feedback |
+| [`2-officer-feedback/`](2-officer-feedback/README.md) | Give Claude an acceptance test that you own, then let the officer send drafts back with feedback |
 | [`3-checking-ai-code/`](3-checking-ai-code/README.md) | Catch AI slop: `/self-verify`, a review panel of subagents, triage, security fixes |
 | [`4-langsmith-tracing/`](4-langsmith-tracing/README.md) | See inside every run with LangSmith |
 | [`5-user-feedback/`](5-user-feedback/README.md) | Record customer ratings and officer actions as feedback |
@@ -81,7 +81,7 @@ Then open the **`claim-copilot`** folder in VS Code (not the outer folder: Claud
 
 ## How the chapters work
 
-- **Every step is a prompt for Claude Code:** copy the box into the Claude Code panel. Claude runs the commands, and each prompt shows the command it will run, so you always see what happens. Two exceptions, on purpose: in chapter 2 you write one test file yourself, and in chapter 4 you edit `.env` yourself, because Claude Code is not allowed to read it.
+- **Every step is a prompt for Claude Code:** copy the box into the Claude Code panel. Claude runs the commands, and each prompt shows the command it will run, so you always see what happens. One exception, on purpose: in chapter 4 you edit `.env` yourself, because Claude Code is not allowed to read it.
 - 🗺️ means **Plan mode**: Claude reads and plans, but changes nothing until you approve. In VS Code, use the mode indicator under the prompt box or start the message with `/plan`. In a terminal session, `Shift+Tab` (on some Windows terminals, `Alt+M`).
 - **New skills and subagents:** a skill you create appears by itself (if it does not, type `/reload-skills`). A subagent you create needs a **new conversation** (the `+` in the Claude Code panel).
 - **Windows:** Claude Code runs every command in its own shell, so the quoting problems of Windows PowerShell never come up.

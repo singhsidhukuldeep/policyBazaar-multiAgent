@@ -7,7 +7,7 @@ This is the guide you teach from, top to bottom. Every box you need to copy is m
 | 📋 **PROMPT: copy into Claude Code** | Copy the box right below it, exactly as it is, into the Claude Code panel. Claude runs any command for you. |
 | 📋 … · 🗺️ **switch to Plan mode first** | Before pasting, switch Claude Code to Plan mode (the mode selector under the prompt box, or start the message with `/plan`). |
 | 📋 … · 🆕 **start a new conversation first** | Before pasting, open a new Claude Code conversation (the `+` in the panel), so the subagents you just made load. Skills need no new conversation: they appear by themselves, and `/reload-skills` fixes one that does not. |
-| ✍️ **BY HAND, not a prompt** | You type or paste it yourself: a test file in chapter 2 and your `.env` in chapter 4. Only these two in the whole guide. |
+| ✍️ **BY HAND, not a prompt** | You do it yourself. Only one step in the whole guide: editing your `.env` in chapter 4, because Claude Code is not allowed to read it. |
 | 🗣️ 🗣️ **Say** / 🗣️ 🗣️ **Say after** | What to tell the room before the step, and once the result has appeared. |
 | 👀 👀 **You will see** | What should appear. |
 | 👉 **Do** | Something you do yourself outside Claude Code: open a file, click in LangSmith, draw on the whiteboard. |
@@ -285,22 +285,24 @@ Investigate without changing anything:
 
 🙋 **Ask the room** (1 minute): "Who has seen this at work? An approval step where 'reject' does not exist, or where nobody reads the comments?"
 
-**Bridge:** "Now we fix it, the way you should with any AI pair: write the test yourself, plan, review the plan, build, verify."
+**Bridge:** "Now we fix it, the way you should with any AI pair: decide the test yourself, plan, review the plan, build, verify."
 
 ---
 
 ## Chapter 2 · Give the reviewer a voice (40 min)
 
-### 2.1 Write the acceptance test yourself (10 min)
+### 2.1 Add the acceptance test that you own (10 min)
 
 🗣️ **Say:**
 > "Before any AI writes a line, I write one test. Not many: one. Claude will write tests too, and they will pass, but Claude's tests check what Claude built. This test checks what *we wanted*. It is the only thing in the repository that encodes our intent independently of the AI. Keep at least one human-written assertion on anything that matters."
 >
-> "Do not ask Claude to write this one. In VS Code, right-click the `tests` folder, *New File*, name it `test_officer_feedback_live.py`, and paste this."
+> "Do not ask Claude to *write* this test. You give it the test, word for word, and Claude only saves the file. It may never change it."
 
-✍️ **BY HAND, not a prompt:** in VS Code, create the file `tests/test_officer_feedback_live.py` and paste this into it yourself
+📋 **PROMPT: copy into Claude Code**
 
-```python
+```text
+Create the file tests/test_officer_feedback_live.py with exactly the content below, character for character. Do not change, improve or reformat anything: a person wrote this test, and it states what we want. Then show me the file.
+
 """Written by a person, before the AI wrote the feature (the claims officer can push back).
 Never let an AI weaken this test to make it pass.
 
@@ -349,6 +351,8 @@ def test_officer_feedback_is_used_and_the_revision_comes_back_to_the_officer():
     assert turn.decision["signed_off_by"] == "R. Menon"
     assert turn.decision["payable_amount"] == 200000
 ```
+
+🔧 **Claude should run:** `no command: it writes tests/test_officer_feedback_live.py. Check the file matches the box exactly`
 
 **Walk through it on screen:**
 - It only uses `Copilot.ask` and `reply_as_officer`: "the public door, not the internals. It does not care *how* Claude builds the feature."
@@ -1335,7 +1339,7 @@ Stop the web UI.
 🗣️ **Say:** the six habits, each with the moment it appeared today:
 
 1. "**Reproduce first.** 'Signed off by NO, do not send this.'"
-2. "**Write the one test that matters yourself.** The red line in chapter 2, and the reference answers in chapter 6."
+2. "**Own the one test that matters.** You decide it, Claude only saves it, and nobody changes it: the red line in chapter 2, and the reference answers in chapter 6."
 3. "**Plan before you build.** The push-backs in chapters 2, 6 and 8 cost seconds."
 4. "**Do not trust tidy code.** The panel found two serious problems in a carefully written build."
 5. "**Measure changes with experiments.** 'Search once' was 70% cheaper and fifty thousand rupees wrong."
