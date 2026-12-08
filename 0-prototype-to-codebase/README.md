@@ -156,7 +156,8 @@ Budget an hour or two, and a few US cents of model calls for the live tests.
 - **Easiest:** upload it to [Google Colab](https://colab.research.google.com/). It installs its packages and downloads its data by itself, and asks for your key.
 - **On your machine,** with the codebase's environment (which already has the libraries), from the **repository root** (Jupyter only opens files below the folder it starts in):
 
-  ```shell
+  ```text
+  Start Jupyter Lab in the background with this command, run from the repository root, and give me the address it prints:
   uv run --project claim-copilot --with jupyterlab jupyter lab 0-prototype-to-codebase/claim-copilot-prototype.ipynb
   ```
 

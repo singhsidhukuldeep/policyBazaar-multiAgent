@@ -57,7 +57,13 @@ For each example, tell me in one line: the customer and their plan, what the que
 Then tell me which examples need several clauses at once, and why those are the hardest for a search.
 ```
 
-Now check two references **yourself**. Open `data/policies/silver.md`, find clause `SLV-2.7` (maternity), and compare it with the reference answer of the childbirth question. Then do the same for one Gold question in `data/policies/gold.md`. Would you sign these references off?
+Now check two references **yourself**. Claude shows you the text; you judge it:
+
+```text
+Show me clause SLV-2.7 from data/policies/silver.md word for word, next to the reference answer of the childbirth question in evals/policy_questions.json. Then do the same for the maternity question on the Gold plan, with clause GLD-2.7 from data/policies/gold.md. Do not judge them; I will.
+```
+
+Would you sign these references off?
 
 ### 6.2 Plan the evaluation 🗺️
 
@@ -84,7 +90,8 @@ The plan is approved. Implement it. Run uv run ruff check . and uv run pytest, a
 
 ### 6.4 Experiment 1: the baseline
 
-```shell
+```text
+Run experiment 1 and show me the averages, the examples that lost points with the judge's reason, and the link to the experiment:
 uv run python -m evals.policy_expert baseline
 ```
 

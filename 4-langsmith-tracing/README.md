@@ -60,7 +60,7 @@ Runs that share a `thread_id` appear together as one **thread**: the question, t
 
 Open `.env` yourself (Claude Code is not allowed to read it) and set:
 
-```shell
+```ini
 LANGSMITH_TRACING=true
 LANGSMITH_API_KEY=lsv2_...                 # your key, already there from the setup
 LANGSMITH_AGENT_ID=claim-copilot
@@ -69,7 +69,8 @@ LANGSMITH_AGENT_ENVIRONMENT=local
 
 Run Amit's claim again:
 
-```shell
+```text
+Run this command and show me the final decision:
 uv run copilot ask "My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1001
 ```
 
@@ -93,11 +94,12 @@ Do not add any LangSmith API calls yet, and keep everything working when tracing
 
 ### 4.3 Find the officer's loop in a trace
 
-```shell
-uv run copilot chat --customer CUST-1002
+```text
+Run this command, in which I play the claims officer: I send the draft back with feedback, then approve the revision. Show me the final decision:
+uv run copilot ask "My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1002 --officer-reply '{"action": "send_back", "officer": "R. Menon", "feedback": "The customer called: the knee was injured in a road accident last week. Re-check the waiting period."}' --officer-reply '{"action": "approve", "officer": "R. Menon"}'
 ```
 
-Ask Neha's question, send the draft back with the road-accident feedback (as in chapter 2), then approve. In LangSmith, open the trace named **officer review** and follow the feedback: `human_review` → `supervisor` → `claim_estimator` → `decision_writer` → `compliance_reviewer` → `human_review`. Then open the **Threads** view: the question and the review appear as one conversation.
+In LangSmith, open the trace named **officer review** and follow the feedback: `human_review` → `supervisor` → `claim_estimator` → `decision_writer` → `compliance_reviewer` → `human_review`. Then open the **Threads** view: the question and the review appear as one conversation.
 
 ---
 

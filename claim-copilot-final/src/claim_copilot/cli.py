@@ -129,20 +129,24 @@ def ask_officer() -> dict:
             print(f"That review is incomplete: {error.errors()[0]['msg']}. Let's try again.")
 
 
+def rate_answer(copilot: Copilot, turn: Turn, helpful: bool, comment: str | None) -> str:
+    """Store the customer's rating of an answer in LangSmith, on the run that produced it."""
+    if copilot.give_feedback(turn.run_id, helpful=helpful, comment=comment or None):
+        return "Thank you. Your feedback is recorded."
+    if not tracing_enabled():
+        return "(Feedback not recorded: set LANGSMITH_TRACING=true and LANGSMITH_API_KEY in .env.)"
+    return "(Feedback not recorded: see the warning above.)"
+
+
 def ask_customer_feedback(copilot: Copilot, turn: Turn) -> None:
-    """Thumbs up or down on an answer, stored in LangSmith next to the trace."""
+    """Thumbs up or down on an answer, in `chat`."""
     if turn.status != "answered":
         return
     rating = input("Was this answer helpful? [y/n, Enter to skip]: ").strip().lower()[:1]
     if rating not in ("y", "n"):
         return
     comment = input("Anything to add? [Enter to skip]: ").strip()
-    if copilot.give_feedback(turn.run_id, helpful=rating == "y", comment=comment):
-        print("Thank you. Your feedback is recorded.")
-    elif not tracing_enabled():
-        print("(Feedback not recorded: set LANGSMITH_TRACING=true and LANGSMITH_API_KEY in .env.)")
-    else:
-        print("(Feedback not recorded: see the warning above.)")
+    print(rate_answer(copilot, turn, helpful=rating == "y", comment=comment))
 
 
 def parse_officer_reply(text: str):
@@ -217,11 +221,16 @@ def cmd_ask(args) -> int:
                 print('An officer reply looks like {"action": "approve", "officer": "R. Menon"}.', file=sys.stderr)
             return EXIT_REFUSED_REPLY
 
+    rated = None
+    if args.helpful and turn.status == "answered":
+        rated = rate_answer(copilot, turn, helpful=args.helpful == "yes", comment=args.comment)
     if args.json:
-        print(as_json(turn))
+        print(as_json(turn) if rated is None else json.dumps({**as_json_dict(turn), "feedback": rated}, indent=2))
     else:
         print_guard_notes(turn)
         print_final(turn)
+        if rated:
+            print(rated)
     return 0
 
 
@@ -309,6 +318,8 @@ def main(argv=None) -> int:
         help='the claims officer\'s review, as JSON: {"action": "approve|edit|send_back", "officer": "...", '
         '"answer": "... (edit only)", "feedback": "... (send_back only)"} (repeatable)',
     )
+    ask.add_argument("--helpful", choices=["yes", "no"], help="the customer's rating of the final answer, stored in LangSmith")
+    ask.add_argument("--comment", help="the customer's comment with --helpful")
     ask.add_argument("--json", action="store_true", help="print only the outcome, as JSON")
     ask.set_defaults(func=cmd_ask)
 

@@ -45,21 +45,28 @@ Record feedback from customers and claims officers in LangSmith, on the run that
 - Copilot.give_feedback(run_id, helpful: bool, comment=None) records the key "customer_helpful" with score 1 or 0 and the comment, on that run (a turn's run_id).
 - Every officer action is recorded as the key "officer_action" (value approve / edit / send_back, comment = their feedback) on the run that produced the draft the officer reviewed.
 - In `copilot chat`, after each final answer, ask "Was this answer helpful? [y/n, Enter to skip]" and then an optional comment.
+- In `copilot ask`, add `--helpful yes|no` and an optional `--comment TEXT`, which rate the final answer the same way, so a rating can be given in one command.
 - Offline tests with LangSmith replaced by a fake: nothing is sent when tracing is off; a LangSmith error does not raise; the right key and run are used.
 Describe what is recorded, and when, under "How it behaves" in README.md. Then run /self-verify.
 ```
 
 ### 5.2 Rate an answer, and find your rating
 
-```shell
-uv run copilot chat --customer CUST-1001
+```text
+Run this command, in which the customer rates the answer as not helpful, and show me the final decision and whether the rating was recorded:
+uv run copilot ask "My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1001 --helpful no --comment "I wanted to know what I pay, not only what you pay."
 ```
 
-Ask Amit's question, then answer the new question **n** (not helpful) with a comment, for example *"I wanted to know what I pay, not only what you pay."* In LangSmith, open the newest **claim question** trace and its **Feedback** tab: `customer_helpful: 0`, with your comment.
+In LangSmith, open the newest **claim question** trace and its **Feedback** tab: `customer_helpful: 0`, with your comment.
 
 ### 5.3 Find an officer's action
 
-In `copilot chat --customer CUST-1002`, send Neha's draft back (chapter 2), then approve the revision. In LangSmith, find `officer_action: send_back` on the **claim question** run: the run that produced the draft the officer rejected.
+```text
+Run this command, in which I play the claims officer: I send the draft back with feedback, then approve the revision. Show me the final decision:
+uv run copilot ask "My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1002 --officer-reply '{"action": "send_back", "officer": "R. Menon", "feedback": "The customer called: the knee was injured in a road accident last week. Re-check the waiting period."}' --officer-reply '{"action": "approve", "officer": "R. Menon"}'
+```
+
+In LangSmith, find `officer_action: send_back` on the **claim question** run: the run that produced the draft the officer rejected.
 
 ---
 
@@ -67,7 +74,7 @@ In `copilot chat --customer CUST-1002`, send Neha's draft back (chapter 2), then
 
 - [ ] Your rating is visible on the right trace, with your comment.
 - [ ] The officer's send-back is recorded on the run whose draft was sent back, not on a later one.
-- [ ] With `LANGSMITH_TRACING=false`, the chat still works and nothing is sent.
+- [ ] With `LANGSMITH_TRACING=false`, the copilot still answers and nothing is sent.
 
 ---
 

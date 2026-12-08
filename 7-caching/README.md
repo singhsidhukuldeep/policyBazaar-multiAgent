@@ -92,7 +92,8 @@ Then run /self-verify.
 
 Three checks, from cheapest to most convincing:
 
-```shell
+```text
+Prove nothing has gone wrong. Run these three, one after the other, and report each result: the offline tests, one live test, and the experiment with the caches (show its averages and its link):
 uv run pytest
 uv run pytest -m live -k amit
 uv run python -m evals.policy_expert cached
@@ -145,7 +146,7 @@ Commit my changes with a message that summarises the caching change.
 
 **Try at home**
 
-- Use `cache_info()` on a cached function after a few questions in `copilot chat` (ask Claude how). How many hits and misses?
+- Ask Claude Code to ask the copilot three questions in one Python process and then show `cache_info()` for each cached function. How many hits and misses?
 - Discuss with a colleague: the customer records are cached for the life of the process. In production, when would that be wrong, and what would you do instead?
 
 ---

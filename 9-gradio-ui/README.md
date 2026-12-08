@@ -37,11 +37,12 @@ Use only the Copilot service layer, with no business logic in the UI. Set analyt
 
 ### 9.2 Try it
 
-```shell
+```text
+Start the web UI in the background with this command, and tell me the address to open. Leave it running until I ask you to stop it:
 uv run copilot-ui
 ```
 
-Open http://127.0.0.1:7860 in your browser. Choose Neha (CUST-1002), ask her knee replacement question, and watch the officer's desk appear. Send the draft back with the road-accident feedback, approve the revision, and rate the answer with a thumb. Find the rating in LangSmith. Stop the server with `Ctrl+C` in the terminal.
+Open http://127.0.0.1:7860 in your browser. Choose Neha (CUST-1002), ask her knee replacement question, and watch the officer's desk appear. Send the draft back with the road-accident feedback, approve the revision, and rate the answer with a thumb. Find the rating in LangSmith. When you are done, ask Claude Code: *Stop the web UI.*
 
 ---
 

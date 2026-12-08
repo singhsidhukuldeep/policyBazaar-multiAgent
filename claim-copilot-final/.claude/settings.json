@@ -22,7 +22,9 @@
       "PowerShell(git diff *)",
       "PowerShell(git diff)",
       "PowerShell(git log *)",
-      "PowerShell(uv run python -m evals.*)"
+      "PowerShell(uv run python -m evals.*)",
+      "Bash(uv run copilot-ui)",
+      "PowerShell(uv run copilot-ui)"
     ],
     "ask": [
       "Bash(uv add *)",

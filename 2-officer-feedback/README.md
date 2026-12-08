@@ -86,9 +86,10 @@ def test_officer_feedback_is_used_and_the_revision_comes_back_to_the_officer():
     assert turn.decision["payable_amount"] == 200000
 ```
 
-Run it. **It must fail.** That red line is your proof of the bug.
+Ask Claude Code to run it. **It must fail.** That red line is your proof of the bug.
 
-```shell
+```text
+Run the acceptance test I just wrote and show me the result. Do not change any file:
 uv run pytest -m live -k officer
 ```
 
@@ -133,11 +134,12 @@ The plan is approved. Implement it. Then run `uv run ruff check .`, `uv run pyte
 
 ### 2.4 See it work
 
-```shell
-uv run copilot chat --customer CUST-1002
+```text
+Run this command, in which I play the claims officer: I send the draft back with feedback, then approve the revision. Walk me through what happened after my feedback: which agent the supervisor sent the work to, what changed in the estimate, and the team's note to me. Then show me the final decision:
+uv run copilot ask "My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1002 --officer-reply '{"action": "send_back", "officer": "R. Menon", "feedback": "The customer called: the knee was injured in a road accident last week. Re-check the waiting period."}' --officer-reply '{"action": "approve", "officer": "R. Menon"}'
 ```
 
-Ask Neha's question (from 2.1). When the officer's desk opens, choose **s** (send back) and write: *The customer called: the knee was injured in a road accident last week. Re-check the waiting period.* Watch which agent the supervisor sends the work to, read the team's note to you, then approve.
+**You should see:** the officer's feedback joins the team; the supervisor sends the work to the claim estimator; the new estimate uses a waiting period of 0 (an accident); the revision comes back to the officer with the team's note; after the approval, `partially_covered`, Rs 2,00,000, signed off by R. Menon.
 
 ---
 

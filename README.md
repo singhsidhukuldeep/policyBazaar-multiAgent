@@ -4,8 +4,6 @@ The claim copilot is a LangGraph multi-agent system that answers *"Will my claim
 
 ![The claim copilot's agent graph as you start: a supervisor routes work to claim_estimator, customer_agent, policy_expert and decision_writer; the writer can ask the customer, and the compliance reviewer can send a rejection to human_review, which leads only to the end.](assets/claim-copilot-agent-graph-starter.jpeg)
 
-*The agent graph you start with (`uv run copilot graph` draws it). Look at `human_review`, the claims officer: its only way out is `__end__`. Chapter 1 starts there.*
-
 ## What is in each folder
 
 | Folder | What you do there |
@@ -83,19 +81,18 @@ Then open the **`claim-copilot`** folder in VS Code (not the outer folder: Claud
 
 ## How the chapters work
 
-- A box marked `text` is a **prompt** for Claude Code. A box marked `shell` is a **command** for the terminal, run inside `claim-copilot`.
+- **Every step is a prompt for Claude Code:** copy the box into the Claude Code panel. Claude runs the commands, and each prompt shows the command it will run, so you always see what happens. Two exceptions, on purpose: in chapter 2 you write one test file yourself, and in chapter 4 you edit `.env` yourself, because Claude Code is not allowed to read it.
 - 🗺️ means **Plan mode**: Claude reads and plans, but changes nothing until you approve. In VS Code, use the mode indicator under the prompt box or start the message with `/plan`. In a terminal session, `Shift+Tab` (on some Windows terminals, `Alt+M`).
 - **New conversation**: skills and subagents you create load when a conversation starts.
-- **Windows:** every command works in PowerShell. Commands with JSON inside quotes do not survive Windows PowerShell 5, so the chapters give those as prompts for Claude Code to run.
+- **Windows:** Claude Code runs every command in its own shell, so the quoting problems of Windows PowerShell never come up.
 
-| Everyday commands | |
+| Ask Claude Code | It runs |
 |---|---|
-| `uv run pytest` | offline tests, about a second |
-| `uv run pytest -m live -k neha` | one end-to-end test with the real model |
-| `uv run copilot ask "…" --customer CUST-1001` | one question (`--json` for the outcome only) |
-| `uv run copilot chat --customer CUST-1002` | a conversation, in which you also play the claims officer |
-| `uv run copilot customers`, `uv run copilot graph` | the demo customers; the graph as Mermaid |
-| `git restore .` then `git clean -fd` | undo Claude's uncommitted changes |
+| *Run the offline tests.* | `uv run pytest` (about a second) |
+| *Run the live test for Neha.* | `uv run pytest -m live -k neha` (the real model) |
+| *Ask the copilot, as CUST-1001: …* | `uv run copilot ask "…" --customer CUST-1001` |
+| *Show me the demo customers. / Show me the graph.* | `uv run copilot customers` / `uv run copilot graph` |
+| *Undo every uncommitted change, but keep .env.* | `git restore .` then `git clean -fd` |
 
 | If… | then… |
 |---|---|
