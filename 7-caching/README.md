@@ -59,11 +59,13 @@ Open your **baseline** experiment from chapter 6 in LangSmith, open one row's tr
 ### 7.2 Find the candidates with subagents 🗺️
 
 ```text
-Each search_policy_wording step takes more than a second, although searching 132 clauses in memory should take milliseconds, and we make far more embedding requests than we have clauses. Find out why. Do not change anything.
-Use three Explore subagents in parallel, one per area: (1) src/claim_copilot/config.py and data.py; (2) tools.py and the agents: specialists.py, supervisor.py, writer.py, compliance.py; (3) app.py, cli.py and evals/.
-Each one lists every function that does expensive work which could give the same result on every call within one process (reading files, building indexes, calling an embedding model, creating model clients, building agents), with file:line, how often it runs for one customer question, and roughly what it costs.
-Then combine their findings into one table: function | what it costs | calls per question | safe to cache? | why.
-A function is NOT safe to cache if its result depends on the customer, the conversation, the time or a setting read at call time; if its arguments are not hashable; if callers might change the object it returns; or if it is cheap anyway.
+Each search_policy_wording step takes more than a second, but searching 132 clauses in memory should take milliseconds, and we're making far more embedding requests than we have clauses. Find out why, but don't change anything.
+
+Use three Explore subagents in parallel, one per area: the first on src/claim_copilot/config.py and data.py; the second on tools.py and the agents, so specialists.py, supervisor.py, writer.py and compliance.py; and the third on app.py, cli.py and evals/.
+
+Each one lists every function that does expensive work which could give the same result on every call within one process, like reading files, building indexes, calling an embedding model, creating model clients or building agents, with the file:line, how often it runs for one customer question, and roughly what it costs.
+
+Then put their findings together in one table: function, what it costs, calls per question, safe to cache?, and why. A function is NOT safe to cache if its result depends on the customer, the conversation, the time or a setting read at call time, if its arguments aren't hashable, if callers might change the object it returns, or if it's cheap anyway.
 ```
 
 ### 7.3 You decide
@@ -78,11 +80,11 @@ Read the table against the safety table in the class notes, and push back where 
 If the table proposes caching something per customer or a setting read at call time, push back. Send whichever applies:
 
 ```text
-You propose caching get_policy_details. Who calls it, and for which customer? What would the second customer see? Remove it from the list.
+You're proposing to cache get_policy_details. Who calls it, and for which customer? What would the second customer see? Take it off the list.
 ```
 
 ```text
-guardrails_enabled() and tracing_enabled() read .env at call time on purpose, and tests change them with monkeypatch. Do not cache them.
+guardrails_enabled() and tracing_enabled() read .env at call time on purpose, and the tests change them with monkeypatch. Don't cache those.
 ```
 
 Write down your final list: what you will cache, and what you will **not** cache and why.
@@ -90,11 +92,10 @@ Write down your final list: what you will cache, and what you will **not** cache
 ### 7.4 Add the caches, and a test that proves one
 
 ```text
-Cache exactly the functions we agreed on with functools.lru_cache, and nothing else. Add a one-line comment where it helps a reader see why a cache is safe.
-Then add tests/test_caching.py:
-- a test that fails if the policy index is embedded more than once for three searches: replace the embedding model with a counting fake built on langchain_core.embeddings.DeterministicFakeEmbedding, and clear the index cache before and after the test so other tests are not affected;
-- a test that the customer tools are not cached;
-- a test that a setting read at call time (for example LANGSMITH_TRACING) still takes effect when the environment changes.
+Okay, cache exactly the functions we agreed on with functools.lru_cache, and nothing else. Add a one-line comment where it helps a reader see why a cache is safe.
+
+Then add tests/test_caching.py with three tests. One that fails if the policy index is embedded more than once over three searches: replace the embedding model with a counting fake built on langchain_core.embeddings.DeterministicFakeEmbedding, and clear the index cache before and after the test so other tests aren't affected. One that checks the customer tools aren't cached. And one that checks a setting read at call time, for example LANGSMITH_TRACING, still takes effect when the environment changes.
+
 Then run /self-verify.
 ```
 
@@ -103,7 +104,7 @@ Then run /self-verify.
 Three checks, from cheapest to most convincing:
 
 ```text
-Prove nothing has gone wrong: run the offline tests, the live test for Amit, and the policy agent experiment again, named cached. Report each result, with the experiment's averages and its link.
+Let's prove nothing broke. Run the offline tests, the live test for Amit, and the policy agent experiment again, called cached. Tell me how each one went, with the experiment's averages and its link.
 ```
 
 In LangSmith, compare **cached** with **baseline** (Datasets & Experiments → claim-copilot-policy-agent → select both → Compare):
@@ -114,13 +115,13 @@ In LangSmith, compare **cached** with **baseline** (Datasets & Experiments → c
 ### 7.6 Ask an independent reviewer
 
 ```text
-Use the design-hat subagent to review my uncommitted caching change. For each cache: could it return stale data, share a mutable object between callers, hide a setting that is meant to be read at call time, or keep personal data in memory? Is there a cached function that is cheap anyway?
+Can you get the design-hat subagent to review my uncommitted caching change? For each cache: could it return stale data, share a mutable object between callers, hide a setting that's meant to be read at call time, or keep personal data in memory? And is anything cached that's cheap anyway?
 ```
 
 Then commit:
 
 ```text
-Commit my changes with a message that summarises the caching change.
+Let's commit, with a message that summarises the caching change.
 ```
 
 ---

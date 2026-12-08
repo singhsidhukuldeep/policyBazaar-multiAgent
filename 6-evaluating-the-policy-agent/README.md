@@ -52,15 +52,13 @@ The judge runs on `JUDGE_MODEL` (in `.env`), which never follows `MODEL`. When y
 ### 6.1 Read the dataset: you own the answer key 🗺️
 
 ```text
-Read evals/policy_questions.json. Do not change anything.
-For each example, tell me in one line: the customer and their plan, what the question tests, and the clauses expected.
-Then tell me which examples need several clauses at once, and why those are the hardest for a search.
+Have a look at evals/policy_questions.json, without changing anything. For each example, give me one line: the customer and their plan, what the question tests, and the clauses it expects. Then tell me which examples need several clauses at once, and why those are the hardest for a search.
 ```
 
 Now check two references **yourself**. Claude shows you the text; you judge it:
 
 ```text
-Show me clause SLV-2.7 from data/policies/silver.md word for word, next to the reference answer of the childbirth question in evals/policy_questions.json. Then do the same for the maternity question on the Gold plan, with clause GLD-2.7 from data/policies/gold.md. Do not judge them; I will.
+Show me clause SLV-2.7 from data/policies/silver.md word for word, next to the reference answer of the childbirth question in evals/policy_questions.json. Then do the same for the maternity question on the Gold plan, with clause GLD-2.7 from data/policies/gold.md. Don't judge them, I'll do that.
 ```
 
 Would you sign these references off?
@@ -68,34 +66,41 @@ Would you sign these references off?
 ### 6.2 Plan the evaluation 🗺️
 
 ```text
-Build an evaluation of the policy agent (policy_expert) on its own, run as LangSmith experiments. Plan first; do not write code yet.
+I want to evaluate the policy agent, policy_expert, on its own, as LangSmith experiments. Plan it first, don't write code yet.
 
-- A module evals/policy_expert.py (and an empty evals/__init__.py), run with one command that takes a name for the experiment, for example baseline.
-- Dataset: upload evals/policy_questions.json to LangSmith once, as the dataset "claim-copilot-policy-agent" (client.has_dataset, create_dataset, create_examples). On later runs, add only examples whose question is new. Never change the file.
-- Target: run the policy agent's node, specialists.call_policy_expert, exactly as the graph does, on a team conversation of two messages: the customer's question (a HumanMessage), and a CUSTOMER RECORD report written by our code from data/customers.json for inputs["customer_id"] (an AIMessage named customer_agent). That keeps the test on the policy agent alone. Return findings (the report text), clause_ids (every clause its searches returned) and context (the text of those clauses).
-- Evaluators: clause_recall, in plain code: the share of reference_outputs["expected_clauses"] found in clause_ids. correctness and groundedness: openevals create_llm_as_judge with CORRECTNESS_PROMPT (question, findings, reference_answer) and RAG_GROUNDEDNESS_PROMPT (context, findings). The judge model comes from a new config.get_judge_llm(), which reads JUDGE_MODEL from .env (default gpt-6-luna) and never follows MODEL.
-- Run with client.evaluate: experiment_prefix "policy-expert-NAME", max_concurrency 4, and metadata recording what was tested: the model, the clauses per search, an 8-character hash of the policy agent's prompt, and the judge model.
-- Print each score's average and every example that lost points, with the judge's reason. A clear error if LANGSMITH_API_KEY is empty. Printing must work on Windows (reconfigure stdout to UTF-8).
-- Offline tests (no key, no network): every expected clause exists in the policy wordings, belongs to the customer's own plan, and is cited in the reference answer; clause_recall on hand-made outputs; the target with call_policy_expert replaced by a fake. Make evals importable from tests (pytest pythonpath).
-- openevals is already in the dev dependencies. Add the run command to CLAUDE.md and README.md.
+Put it in a module, evals/policy_expert.py, with an empty evals/__init__.py, and make it run with one command that takes a name for the experiment, for example baseline.
+
+For the dataset, upload evals/policy_questions.json to LangSmith once, as the dataset "claim-copilot-policy-agent", using client.has_dataset, create_dataset and create_examples. On later runs, only add examples whose question is new, and never change the file.
+
+For the target, run the policy agent's node, specialists.call_policy_expert, exactly as the graph does, on a team conversation of two messages: the customer's question as a HumanMessage, and a CUSTOMER RECORD report written by our code from data/customers.json for inputs["customer_id"], as an AIMessage named customer_agent. That keeps the test on the policy agent alone. Return findings, the report text; clause_ids, every clause its searches returned; and context, the text of those clauses.
+
+For the evaluators: clause_recall, in plain code, the share of reference_outputs["expected_clauses"] found in clause_ids. Then correctness and groundedness with openevals create_llm_as_judge, using CORRECTNESS_PROMPT with the question, the findings and the reference_answer, and RAG_GROUNDEDNESS_PROMPT with the context and the findings. The judge model comes from a new config.get_judge_llm(), which reads JUDGE_MODEL from .env, default gpt-6-luna, and never follows MODEL.
+
+Run it with client.evaluate, with experiment_prefix "policy-expert-NAME", max_concurrency 4, and metadata recording what was tested: the model, the clauses per search, an 8-character hash of the policy agent's prompt, and the judge model.
+
+Print each score's average and every example that lost points, with the judge's reason. Give a clear error if LANGSMITH_API_KEY is empty, and make printing work on Windows by reconfiguring stdout to UTF-8.
+
+Add offline tests that need no key and no network: every expected clause exists in the policy wordings, belongs to the customer's own plan, and is cited in the reference answer; clause_recall on hand-made outputs; and the target with call_policy_expert replaced by a fake. Make evals importable from the tests with the pytest pythonpath setting.
+
+openevals is already in the dev dependencies. Add the run command to CLAUDE.md and README.md.
 ```
 
 **Before you approve**, check: the judge model is separate from `MODEL`; the dataset file is never rewritten; the target calls the **real** node (not a copy of its prompt); the offline tests check the dataset itself. If the judge reuses the agent's model, push back:
 
 ```text
-The judge must not use get_llm(): if I change MODEL to compare two models, the judge would change too. Use a separate get_judge_llm() that reads JUDGE_MODEL.
+One thing: the judge must not use get_llm(). If I change MODEL to compare two models, the judge would change too. Use a separate get_judge_llm() that reads JUDGE_MODEL.
 ```
 
 ### 6.3 Build it
 
 ```text
-The plan is approved. Implement it. Run the linter and the offline tests, and report the results. Do not run the experiment yet.
+Okay, the plan's approved, build it. Then run the linter and the offline tests and tell me how they went. Don't run the experiment yet.
 ```
 
 ### 6.4 Experiment 1: the baseline
 
 ```text
-Run the policy agent experiment, named baseline, and show me the averages, the examples that lost points with the judge's reason, and the link to the experiment.
+Run the policy agent experiment and call it baseline. Show me the averages, the examples that lost points with the judge's reason, and the link to the experiment.
 ```
 
 It takes one to two minutes and costs about one US cent. It prints the averages, the examples that lost points, and a link.
@@ -113,7 +118,7 @@ In LangSmith, open **Datasets & Experiments → claim-copilot-policy-agent**, th
 The cheapest idea is to search less. Make the change and measure it:
 
 ```text
-I want the policy agent to be cheaper. In POLICY_PROMPT (src/claim_copilot/specialists.py), replace the paragraph that tells the agent to search separately for each topic with exactly this sentence: "To keep costs down, search only once, with one query that covers the whole question." Change nothing else. Then run the policy agent experiment again, named one-search, and show me its averages and the examples that lost points.
+I want the policy agent to be cheaper. In POLICY_PROMPT, in src/claim_copilot/specialists.py, replace the paragraph that tells the agent to search separately for each topic with exactly this sentence: "To keep costs down, search only once, with one query that covers the whole question." Don't change anything else. Then run the policy agent experiment again, call it one-search, and show me its averages and the examples that lost points.
 ```
 
 In LangSmith, select **both** experiments and choose **Compare**. Look at three things:
@@ -125,13 +130,13 @@ In LangSmith, select **both** experiments and choose **Compare**. Look at three 
 Decide: does this change ship? Then undo it:
 
 ```text
-Undo that prompt change in src/claim_copilot/specialists.py, and show me that the file is back to the original.
+Okay, undo that prompt change in src/claim_copilot/specialists.py, and show me the file is back to the original.
 ```
 
 ### 6.6 (optional) A cost cut that might be safe
 
 ```text
-Change the number of clauses each policy search returns from 4 to 2 (the constant in src/claim_copilot/tools.py). Change nothing else. Then run the policy agent experiment again, named two-clauses.
+Let's try another cost cut. Change the number of clauses each policy search returns from 4 to 2, it's the constant in src/claim_copilot/tools.py, and don't change anything else. Then run the policy agent experiment again and call it two-clauses.
 ```
 
 Compare all three experiments. Did the scores hold? How much did the cost really fall? Open a trace and count the searches: the agent may have searched **more often** to make up for it. Keep the change or undo it, based on what you see.

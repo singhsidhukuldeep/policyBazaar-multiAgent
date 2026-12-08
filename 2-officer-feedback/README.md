@@ -37,7 +37,7 @@ When the officer sends a draft back, LangGraph's `Command(goto="supervisor", upd
 **Do not ask Claude to *write* this test: you give it the test, word for word, and Claude only saves it.** Read the test inside the prompt line by line: it is what you want, written as code.
 
 ```text
-Create the file tests/test_officer_feedback_live.py with exactly the content below, character for character. Do not change, improve or reformat anything: a person wrote this test, and it states what we want. Then show me the file.
+Create the file tests/test_officer_feedback_live.py with exactly what's below, character for character. Don't change it, don't improve it, don't reformat it. A person wrote this test, and it says what we want. Then show me the file.
 
 """Written by a person, before the AI wrote the feature (the claims officer can push back).
 Never let an AI weaken this test to make it pass.
@@ -91,7 +91,7 @@ def test_officer_feedback_is_used_and_the_revision_comes_back_to_the_officer():
 Ask Claude Code to run it. **It must fail.** That red line is your proof of the bug.
 
 ```text
-Run the live acceptance test I just wrote, tests/test_officer_feedback_live.py, and show me the result. Do not change any file.
+Now run that live test, tests/test_officer_feedback_live.py, and show me the result. Don't change any file.
 ```
 
 **You should see:** `AssertionError: assert 'answered' == 'waiting_for_officer'`. The officer said "send it back", and the system answered the customer. (The filter `-k officer` also runs an older Neha test, which passes: "1 failed, 1 passed" is expected.)
@@ -99,20 +99,21 @@ Run the live acceptance test I just wrote, tests/test_officer_feedback_live.py, 
 ### 2.2 Plan the change 🗺️
 
 ```text
-Change the claims officer's review so the officer can approve, edit, or send a draft back with feedback that the team acts on. Plan first: do not write any code yet.
+I want to change the claims officer's review so the officer can approve, edit, or send a draft back with feedback that the team actually acts on. Plan it first, don't write any code yet.
 
-Requirements:
-- An officer's reply is validated with a pydantic model and must have an explicit "action": "approve", "edit" (with "answer"), or "send_back" (with "feedback"), plus "officer" (their name). Anything else is refused with a clear error, and the draft keeps waiting. A bare name must no longer approve anything.
-- send_back: the feedback joins the team conversation as a message that starts with "CLAIMS OFFICER", and the draft goes back to the supervisor, which decides whether a specialist must check something again. The writer then revises the decision.
-- The revised draft must come back to the officer, never straight to the customer, even when it is no longer a rejection.
-- The decision gets a new field note_to_officer: what the team changed and why, or why the decision stands. Empty unless an officer sent the draft back. The customer never sees it.
-- Update the supervisor, writer and compliance prompts so they understand an officer's feedback.
-- CLI: `chat` lets the officer choose approve / edit / send back; `ask --officer-reply` takes JSON.
-- Update what README.md says about the claims officer under "How it behaves".
-- tests/test_officer_feedback_live.py was written by a person. It must pass, and you must not modify it.
-- Add offline tests for approve, edit, send back, and refused replies. Keep every existing test green unless the behaviour changed on purpose; if you change one, tell me which and why.
+Here's what I need. The officer's reply gets validated with a pydantic model, and it has to have an explicit "action": "approve", "edit" with an "answer", or "send_back" with "feedback", plus "officer", their name. Anything else gets refused with a clear error, and the draft keeps waiting. A bare name should never approve anything again.
 
-In the plan, list: each file you will change and why, any new state keys and what each one means, how the graph routes after a send-back, and the risks you see.
+When the officer sends it back, the feedback joins the team conversation as a message that starts with "CLAIMS OFFICER", and the draft goes back to the supervisor, so it can decide whether a specialist needs to check something again. Then the writer revises the decision.
+
+The revised draft has to come back to the officer, never straight to the customer, even when it's no longer a rejection.
+
+Add a new field to the decision, note_to_officer: what the team changed and why, or why the decision stands. It stays empty unless an officer sent the draft back, and the customer never sees it.
+
+Update the supervisor, writer and compliance prompts so they understand the officer's feedback. In the CLI, `chat` should let the officer pick approve, edit or send back, and `ask --officer-reply` should take JSON. And update what README.md says about the claims officer under "How it behaves".
+
+tests/test_officer_feedback_live.py was written by a person. It has to pass, and you must not modify it. Add offline tests for approve, edit, send back and refused replies, and keep every existing test green unless the behaviour changed on purpose. If you change one, tell me which and why.
+
+In the plan, tell me each file you'll change and why, any new state keys and what each one means, how the graph routes after a send-back, and the risks you see.
 ```
 
 **Before you approve**, check the plan against this list. Where it falls short, do not approve: reply in the chat and ask for a change.
@@ -128,27 +129,27 @@ In the plan, list: each file you will change and why, any new state keys and wha
 If the plan misses something, push back. Each of these is a prompt; send the ones that apply:
 
 ```text
-If the officer says it was an accident, which agent has to change its work? Route the send-back to the supervisor, not only to the writer, so the estimator can run again.
+Hang on. If the officer says it was an accident, which agent has to redo its work? Route the send-back to the supervisor, not only to the writer, so the estimator can run again.
 ```
 
 ```text
-After the accident, the verdict becomes partially_covered. Under your plan, does that revision come back to the officer? It must: every revision after a send-back returns to the officer, whatever its verdict. Make that a routing rule in code.
+After the accident, the verdict becomes partially_covered. In your plan, does that revision still come back to the officer? It has to. Every revision after a send-back goes back to the officer, whatever its verdict, and I want that as a routing rule in code.
 ```
 
 ```text
-Do not put the officer's feedback into review_issues: that key means compliance objections, and it drives the rewrite counter. Use a separate key for the officer's feedback.
+Please don't put the officer's feedback into review_issues. That key means compliance objections, and it drives the rewrite counter. Use a separate key for the officer's feedback.
 ```
 
 ### 2.3 Build it
 
 ```text
-The plan is approved. Implement it. Then run the linter, the offline tests and the live officer tests, and report each result honestly. Do not modify tests/test_officer_feedback_live.py.
+Okay, the plan's approved, go ahead and build it. Then run the linter, the offline tests and the live officer tests, and tell me honestly how each one went. And don't modify tests/test_officer_feedback_live.py.
 ```
 
 **You should see:** lint clean, more offline tests than before (all green), and `2 passed` for the live officer tests. If Claude reports the human test failing, **do not let it edit the test.** Ask for the failure instead:
 
 ```text
-The human-written test tests/test_officer_feedback_live.py is failing. Show me the exact failure and explain which part of the behaviour is wrong. Do not modify that test.
+The test I gave you, tests/test_officer_feedback_live.py, is failing. Show me the exact failure and explain which part of the behaviour is wrong. Don't modify that test.
 ```
 
 Usually the revision went straight to the customer, or `note_to_officer` is missing.
@@ -156,12 +157,12 @@ Usually the revision went straight to the customer, or `note_to_officer` is miss
 ### 2.4 See it work
 
 ```text
-Ask the copilot this question, as customer CUST-1002, and play the claims officer R. Menon: when the draft waits for you, send it back with the feedback below; when the revision comes back, approve it. Then walk me through what happened after the feedback: which agent the supervisor sent the work to, what changed in the estimate, and the team's note to the officer. Finish with the final decision.
+Let's see it work. Ask this question as customer CUST-1002, and you play the claims officer, R. Menon. When the draft waits for you, send it back with the feedback below, and when the revision comes back, approve it. Then walk me through what happened after the feedback: which agent the supervisor sent the work to, what changed in the estimate, and the team's note to the officer. Finish with the final decision.
 
-The question:
+Here's the question:
 My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
 
-The officer's feedback:
+And here's the officer's feedback:
 The customer called: the knee was injured in a road accident last week. Re-check the waiting period.
 ```
 

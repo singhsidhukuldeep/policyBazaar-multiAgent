@@ -40,7 +40,7 @@ In Plan mode 🗺️ Claude Code can read files and think, but it cannot edit or
 ### 1.0 Check your setup
 
 ```text
-Check the codebase is ready: run the offline tests, then show me the demo customers.
+Hey, before we start, can you check this codebase is ready? Run the offline tests and then show me the demo customers.
 ```
 
 **You should see:** `19 passed, 5 deselected`, then a table of 10 customers.
@@ -48,12 +48,11 @@ Check the codebase is ready: run the offline tests, then show me the demo custom
 ### 1.1 Tour the codebase 🗺️
 
 ```text
-Claude Code built this codebase from my prototype notebook and a one-page PRD. Before I change anything, I want to understand it. Read README.md and CLAUDE.md, then skim src/claim_copilot/.
-Explain to me, in plain words and without code:
-1. What happens, step by step, when a customer asks a question: which agent runs when, and who decides.
-2. Where a person steps in, and what each person can do at that point.
-3. Which parts are plain Python (certain) and which are model calls (judgement).
-Point to file:line for each step. Keep it under 300 words. Do not change any file.
+So, Claude Code built this codebase from my prototype notebook and a one-page PRD, and before I change anything I want to understand it. Read README.md and CLAUDE.md, then skim through src/claim_copilot/.
+
+Then explain it to me in plain words, no code. First, what happens step by step when a customer asks a question: which agent runs when, and who decides. Second, where does a person step in, and what can each person do at that point. Third, which parts are plain Python, so certain, and which are model calls, so judgement.
+
+Point me to the file:line for each step, keep it under 300 words, and don't change any file.
 ```
 
 **You should see:** supervisor → customer_agent → policy_expert → claim_estimator → decision_writer → compliance_reviewer, then `human_review` if the claim is rejected. The calculator and the compliance rules are plain Python.
@@ -61,7 +60,7 @@ Point to file:line for each step. Keep it under 300 words. Do not change any fil
 ### 1.2 Run one claim
 
 ```text
-Ask the copilot this question, as customer CUST-1001, and show me each agent's report as it arrives, then the final decision:
+Ask the copilot this question as customer CUST-1001, and show me each agent's report as it comes in, then the final decision:
 My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
 ```
 
@@ -72,11 +71,11 @@ My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,0
 Neha's policy is only 14 months old, so the same surgery is rejected and goes to a claims officer. You are the officer, and you disagree:
 
 ```text
-Ask the copilot this question, as customer CUST-1002. When it waits for the claims officer, reply as the officer with exactly this text:
+Now ask this question as customer CUST-1002. When it stops and waits for the claims officer, reply as the officer with exactly this text:
 NO, do not send this. It was a road accident, recheck the waiting period.
 Then show me the final decision.
 
-The question:
+Here's the question:
 My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
 ```
 
@@ -85,11 +84,11 @@ Look at **Signed off by** in the final decision.
 Now object the "proper" way, with a structured reply:
 
 ```text
-Ask the copilot the same question again, as customer CUST-1002. This time, reply as the officer with exactly this JSON:
+Let's try that again, same question, same customer, CUST-1002. This time reply as the officer with exactly this JSON:
 {"officer": "R. Menon", "approved": false, "feedback": "It was a road accident."}
-Then show me the final decision.
+And show me the final decision.
 
-The question:
+Here's the question again:
 My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
 ```
 
@@ -98,13 +97,9 @@ My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,0
 ### 1.4 Find out why 🗺️
 
 ```text
-I found a problem with the claims officer's review. I reproduced it: the officer replied "NO, do not send this. It was a road accident, recheck the waiting period." and the customer received the rejection "signed off by NO, do not send this...". A reply of {"officer": "R. Menon", "approved": false} was signed off by R. Menon.
+Something's wrong with the claims officer's review. I reproduced it: the officer replied "NO, do not send this. It was a road accident, recheck the waiting period." and the customer still got the rejection, "signed off by NO, do not send this...". And when the officer replied with {"officer": "R. Menon", "approved": false}, it got signed off by R. Menon.
 
-Investigate without changing anything:
-1. Trace the officer's reply from the CLI to the graph state: every function it passes through, with file:line.
-2. Explain exactly why every reply becomes a sign-off, and what happens to keys like "approved": false.
-3. After a sign-off, can the draft ever go back to the team? Show the graph edge that decides it.
-4. List every place that must change so an officer can approve, edit, or send the draft back with feedback that the team acts on.
+Don't change anything yet, just investigate. Trace the officer's reply from the CLI all the way to the graph state: every function it goes through, with file:line. Tell me exactly why every reply turns into a sign-off, and what happens to keys like "approved": false. After a sign-off, can the draft ever go back to the team? Show me the graph edge that decides that. And list every place that would have to change so an officer can approve, edit, or send the draft back with feedback the team actually acts on.
 ```
 
 **You should see:** in `humans.py`, a plain-text reply becomes `{"officer": reply}`, and only the `officer` key is ever read. In `graph.py`, the only edge out of `human_review` goes to the end. There is no road back to the team.
