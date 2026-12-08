@@ -39,7 +39,7 @@ Works on Windows 10/11, macOS and Linux.
 
 ### uv: Python and dependencies in one tool
 
-[uv](https://docs.astral.sh/uv/) installs the right Python (3.12, from `.python-version`) and every dependency into a project-local `.venv`, exactly as pinned in `uv.lock`, so every machine gets the same environment. `uv sync` builds or updates that environment; `uv run <command>` runs a command inside it, so you never activate anything. Dependencies are declared in `pyproject.toml`: the main ones, two *extras* (`guardrails`, `ui`) and a `dev` group (pytest, ruff, openevals). Add a library with `uv add NAME`, never `pip install`.
+[uv](https://docs.astral.sh/uv/) installs the right Python (3.12, from `.python-version`) and every dependency into a project-local `.venv`, exactly as pinned in `uv.lock`, so every machine gets the same environment. `uv sync` builds or updates that environment; `uv run <command>` runs a command inside it, so you never activate anything. Dependencies are declared in `pyproject.toml`: the main ones, two *extras* (`guardrails`, `ui`) and a `dev` group (pytest, ruff, openevals). Always sync with `uv sync --all-extras`: a plain `uv sync` removes the extras. Add a library with `uv add NAME --no-sync` followed by `uv sync --all-extras`, never `pip install`.
 
 ```shell
 # macOS / Linux

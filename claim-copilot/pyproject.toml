@@ -11,6 +11,7 @@ dependencies = [
     "langchain-text-splitters==1.2.*",
     "langsmith==0.16.*",
     "python-dotenv>=1.0",
+    "numpy>=2",
 ]
 
 # Libraries the platform team has already approved for upcoming work.
