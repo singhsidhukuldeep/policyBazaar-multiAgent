@@ -1,0 +1,7 @@
+# The same line endings on every machine. Windows editors handle LF fine, and it keeps
+# diffs, the formatter and the tests identical across Windows, macOS and Linux.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.whl binary

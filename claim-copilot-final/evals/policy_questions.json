@@ -1,0 +1,112 @@
+[
+  {
+    "inputs": {
+      "question": "My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. What does my policy say about this?",
+      "customer_id": "CUST-1001"
+    },
+    "outputs": {
+      "expected_clauses": ["SLV-3.2", "SLV-4.1", "SLV-4.2", "SLV-4.4"],
+      "reference_answer": "A knee replacement is joint replacement surgery, which is payable only after 24 months of continuous cover (SLV-3.2). Room rent is payable up to 1% of the sum insured per day for a normal room (SLV-4.1). If the room costs more than that, the whole hospital bill is paid only in the proportion of the eligible room rent to the actual room rent (SLV-4.2). A 20% co-payment applies when the patient is 60 or older on the date of admission (SLV-4.4)."
+    },
+    "metadata": {"topic": "knee replacement: waiting period, room rent, co-payment", "plan": "silver", "topics_in_question": 3}
+  },
+  {
+    "inputs": {
+      "question": "Is cataract surgery covered under my policy, and is there a limit on how much you pay?",
+      "customer_id": "CUST-1002"
+    },
+    "outputs": {
+      "expected_clauses": ["SLV-3.2", "SLV-4.3"],
+      "reference_answer": "Cataract surgery is covered, but only after 24 months of continuous cover, because cataract is on the specific illness waiting period list (SLV-3.2). The most that is paid is Rs 40,000 per eye, whatever the sum insured (SLV-4.3)."
+    },
+    "metadata": {"topic": "cataract: waiting period and sub-limit", "plan": "silver", "topics_in_question": 2}
+  },
+  {
+    "inputs": {
+      "question": "My wife is pregnant. Will my policy pay for the delivery?",
+      "customer_id": "CUST-1003"
+    },
+    "outputs": {
+      "expected_clauses": ["GLD-2.7"],
+      "reference_answer": "Maternity expenses are payable only after 36 months of continuous cover, up to Rs 50,000 per delivery, whether normal or caesarean, for at most two deliveries during the life of the policy (GLD-2.7)."
+    },
+    "metadata": {"topic": "maternity on Gold", "plan": "gold", "topics_in_question": 1}
+  },
+  {
+    "inputs": {
+      "question": "My wife and I are planning a baby. Does my policy cover childbirth?",
+      "customer_id": "CUST-1001"
+    },
+    "outputs": {
+      "expected_clauses": ["SLV-2.7"],
+      "reference_answer": "No. Maternity is not covered under this plan: pregnancy, childbirth, caesarean section and their complications are not payable. Treatment of an ectopic pregnancy is covered, as an illness (SLV-2.7)."
+    },
+    "metadata": {"topic": "maternity on Silver (not covered)", "plan": "silver", "topics_in_question": 1}
+  },
+  {
+    "inputs": {
+      "question": "Can I take a private suite in the hospital, or will you cut my claim if I do?",
+      "customer_id": "CUST-1005"
+    },
+    "outputs": {
+      "expected_clauses": ["PLT-4.1", "PLT-4.2"],
+      "reference_answer": "There is no room rent limit on this plan: any room category, including a suite, is allowed, and ICU charges are paid at actual cost (PLT-4.1). Because there is no limit, no proportionate deduction is ever applied (PLT-4.2)."
+    },
+    "metadata": {"topic": "room rent on Platinum (no limit)", "plan": "platinum", "topics_in_question": 1}
+  },
+  {
+    "inputs": {
+      "question": "My husband needs a hernia operation. Which rules in my policy apply to it?",
+      "customer_id": "CUST-1004"
+    },
+    "outputs": {
+      "expected_clauses": ["GLD-3.2", "GLD-4.3", "GLD-4.4"],
+      "reference_answer": "Hernia is on the specific illness list, so it is payable only after 24 months of continuous cover (GLD-3.2). There is no sub-limit for hernia: the only sub-limit on this plan is for cataract surgery (GLD-4.3). A 10% co-payment applies when the patient is 65 or older on the date of admission (GLD-4.4)."
+    },
+    "metadata": {"topic": "hernia: waiting period, no sub-limit, co-payment", "plan": "gold", "topics_in_question": 3}
+  },
+  {
+    "inputs": {
+      "question": "I need a root canal. Will my insurance pay for it?",
+      "customer_id": "CUST-1006"
+    },
+    "outputs": {
+      "expected_clauses": ["SLV-5.2"],
+      "reference_answer": "Dental treatment of any kind, including a root canal, is not payable, unless it requires hospitalisation and is made necessary by an accident (SLV-5.2)."
+    },
+    "metadata": {"topic": "dental exclusion", "plan": "silver", "topics_in_question": 1}
+  },
+  {
+    "inputs": {
+      "question": "Will my policy pay for a doctor's consultation when I am not admitted to hospital? What about the medicines?",
+      "customer_id": "CUST-1007"
+    },
+    "outputs": {
+      "expected_clauses": ["PLT-5.3"],
+      "reference_answer": "Out-patient consultations with a registered medical practitioner are payable up to Rs 10,000 per policy year. Out-patient diagnostics and medicines are not payable (PLT-5.3)."
+    },
+    "metadata": {"topic": "out-patient consultation on Platinum", "plan": "platinum", "topics_in_question": 2}
+  },
+  {
+    "inputs": {
+      "question": "If one hospital stay uses up all my cover this year, do I get any cover back for the rest of the year?",
+      "customer_id": "CUST-1009"
+    },
+    "outputs": {
+      "expected_clauses": ["GLD-2.6"],
+      "reference_answer": "Yes. If the sum insured is used up in a policy year, it is restored to 100% once in that year. The restored amount can be used only for an illness or accident unrelated to the claims already paid that year (GLD-2.6)."
+    },
+    "metadata": {"topic": "restoration of sum insured", "plan": "gold", "topics_in_question": 1}
+  },
+  {
+    "inputs": {
+      "question": "I want weight-loss surgery. Is bariatric surgery covered?",
+      "customer_id": "CUST-1010"
+    },
+    "outputs": {
+      "expected_clauses": ["SLV-5.7"],
+      "reference_answer": "Treatment for obesity or weight control, including bariatric surgery, is not payable, unless the insured person's Body Mass Index is 40 or above and a specialist advises the surgery after other methods have failed (SLV-5.7)."
+    },
+    "metadata": {"topic": "bariatric surgery exclusion", "plan": "silver", "topics_in_question": 1}
+  }
+]

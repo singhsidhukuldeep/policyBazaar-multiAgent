@@ -1,0 +1,333 @@
+{
+  "as_of": "2026-12-01",
+  "note": "Fictional data for a training workshop. Ages, policy age and available sum insured are as of the as_of date.",
+  "customers": [
+    {
+      "customer_id": "CUST-1001",
+      "policy": {
+        "customer_name": "Amit Sharma",
+        "city": "Delhi",
+        "plan_id": "silver",
+        "plan_name": "Chhatri Silver",
+        "sum_insured": 500000,
+        "policy_start_date": "2023-11-15",
+        "policy_age_months": 36,
+        "cover": "continuous since the policy start date",
+        "claims_paid_this_policy_year": 0,
+        "available_sum_insured": 500000
+      },
+      "members": [
+        {
+          "name": "Amit Sharma",
+          "relation": "self",
+          "age": 38,
+          "declared_conditions": "none"
+        },
+        {
+          "name": "Priya Sharma",
+          "relation": "spouse",
+          "age": 35,
+          "declared_conditions": "none"
+        },
+        {
+          "name": "Sunita Sharma",
+          "relation": "mother",
+          "age": 62,
+          "declared_conditions": "hypertension"
+        }
+      ],
+      "past_claims": [
+        {
+          "member": "Priya Sharma",
+          "date": "2024-03-10",
+          "treatment": "Appendix surgery",
+          "amount_paid": 62000
+        }
+      ]
+    },
+    {
+      "customer_id": "CUST-1002",
+      "policy": {
+        "customer_name": "Neha Verma",
+        "city": "Pune",
+        "plan_id": "silver",
+        "plan_name": "Chhatri Silver",
+        "sum_insured": 500000,
+        "policy_start_date": "2025-09-20",
+        "policy_age_months": 14,
+        "cover": "continuous since the policy start date",
+        "claims_paid_this_policy_year": 0,
+        "available_sum_insured": 500000
+      },
+      "members": [
+        {
+          "name": "Neha Verma",
+          "relation": "self",
+          "age": 34,
+          "declared_conditions": "none"
+        },
+        {
+          "name": "Rakesh Verma",
+          "relation": "father",
+          "age": 63,
+          "declared_conditions": "none"
+        }
+      ],
+      "past_claims": []
+    },
+    {
+      "customer_id": "CUST-1003",
+      "policy": {
+        "customer_name": "Rahul Mehta",
+        "city": "Mumbai",
+        "plan_id": "gold",
+        "plan_name": "Chhatri Gold",
+        "sum_insured": 1000000,
+        "policy_start_date": "2024-06-10",
+        "policy_age_months": 29,
+        "cover": "continuous since the policy start date",
+        "claims_paid_this_policy_year": 0,
+        "available_sum_insured": 1000000
+      },
+      "members": [
+        {
+          "name": "Rahul Mehta",
+          "relation": "self",
+          "age": 45,
+          "declared_conditions": "type 2 diabetes"
+        },
+        {
+          "name": "Anjali Mehta",
+          "relation": "spouse",
+          "age": 42,
+          "declared_conditions": "none"
+        },
+        {
+          "name": "Kabir Mehta",
+          "relation": "son",
+          "age": 12,
+          "declared_conditions": "none"
+        }
+      ],
+      "past_claims": []
+    },
+    {
+      "customer_id": "CUST-1004",
+      "policy": {
+        "customer_name": "Farah Khan",
+        "city": "Bengaluru",
+        "plan_id": "gold",
+        "plan_name": "Chhatri Gold",
+        "sum_insured": 500000,
+        "policy_start_date": "2022-03-01",
+        "policy_age_months": 57,
+        "cover": "continuous since the policy start date",
+        "claims_paid_this_policy_year": 0,
+        "available_sum_insured": 500000
+      },
+      "members": [
+        {
+          "name": "Farah Khan",
+          "relation": "self",
+          "age": 58,
+          "declared_conditions": "none"
+        },
+        {
+          "name": "Imran Khan",
+          "relation": "spouse",
+          "age": 66,
+          "declared_conditions": "hypertension"
+        }
+      ],
+      "past_claims": []
+    },
+    {
+      "customer_id": "CUST-1005",
+      "policy": {
+        "customer_name": "Vikram Iyer",
+        "city": "Chennai",
+        "plan_id": "platinum",
+        "plan_name": "Chhatri Platinum",
+        "sum_insured": 2500000,
+        "policy_start_date": "2026-02-01",
+        "policy_age_months": 10,
+        "cover": "continuous since the policy start date",
+        "claims_paid_this_policy_year": 0,
+        "available_sum_insured": 2500000
+      },
+      "members": [
+        {
+          "name": "Vikram Iyer",
+          "relation": "self",
+          "age": 40,
+          "declared_conditions": "none"
+        },
+        {
+          "name": "Lakshmi Iyer",
+          "relation": "spouse",
+          "age": 39,
+          "declared_conditions": "none"
+        }
+      ],
+      "past_claims": []
+    },
+    {
+      "customer_id": "CUST-1006",
+      "policy": {
+        "customer_name": "Sneha Patil",
+        "city": "Nagpur",
+        "plan_id": "silver",
+        "plan_name": "Chhatri Silver",
+        "sum_insured": 300000,
+        "policy_start_date": "2021-08-10",
+        "policy_age_months": 63,
+        "cover": "continuous since the policy start date",
+        "claims_paid_this_policy_year": 120000,
+        "available_sum_insured": 180000
+      },
+      "members": [
+        {
+          "name": "Sneha Patil",
+          "relation": "self",
+          "age": 29,
+          "declared_conditions": "none"
+        },
+        {
+          "name": "Mohan Patil",
+          "relation": "father",
+          "age": 67,
+          "declared_conditions": "type 2 diabetes"
+        },
+        {
+          "name": "Lata Patil",
+          "relation": "mother",
+          "age": 61,
+          "declared_conditions": "none"
+        }
+      ],
+      "past_claims": [
+        {
+          "member": "Mohan Patil",
+          "date": "2026-09-22",
+          "treatment": "Hospitalisation for pneumonia",
+          "amount_paid": 120000
+        }
+      ]
+    },
+    {
+      "customer_id": "CUST-1007",
+      "policy": {
+        "customer_name": "Arjun Nair",
+        "city": "Kochi",
+        "plan_id": "platinum",
+        "plan_name": "Chhatri Platinum",
+        "sum_insured": 1500000,
+        "policy_start_date": "2020-01-15",
+        "policy_age_months": 82,
+        "cover": "continuous since the policy start date",
+        "claims_paid_this_policy_year": 0,
+        "available_sum_insured": 1500000
+      },
+      "members": [
+        {
+          "name": "Arjun Nair",
+          "relation": "self",
+          "age": 52,
+          "declared_conditions": "none"
+        },
+        {
+          "name": "Meera Nair",
+          "relation": "spouse",
+          "age": 50,
+          "declared_conditions": "hypothyroidism"
+        }
+      ],
+      "past_claims": []
+    },
+    {
+      "customer_id": "CUST-1008",
+      "policy": {
+        "customer_name": "Pooja Gupta",
+        "city": "Jaipur",
+        "plan_id": "silver",
+        "plan_name": "Chhatri Silver",
+        "sum_insured": 500000,
+        "policy_start_date": "2026-11-10",
+        "policy_age_months": 0,
+        "cover": "continuous since the policy start date",
+        "claims_paid_this_policy_year": 0,
+        "available_sum_insured": 500000
+      },
+      "members": [
+        {
+          "name": "Pooja Gupta",
+          "relation": "self",
+          "age": 31,
+          "declared_conditions": "none"
+        }
+      ],
+      "past_claims": []
+    },
+    {
+      "customer_id": "CUST-1009",
+      "policy": {
+        "customer_name": "Karan Singh",
+        "city": "Chandigarh",
+        "plan_id": "gold",
+        "plan_name": "Chhatri Gold",
+        "sum_insured": 750000,
+        "policy_start_date": "2024-12-28",
+        "policy_age_months": 23,
+        "cover": "continuous since the policy start date",
+        "claims_paid_this_policy_year": 0,
+        "available_sum_insured": 750000
+      },
+      "members": [
+        {
+          "name": "Karan Singh",
+          "relation": "self",
+          "age": 36,
+          "declared_conditions": "asthma"
+        }
+      ],
+      "past_claims": []
+    },
+    {
+      "customer_id": "CUST-1010",
+      "policy": {
+        "customer_name": "Deepa Reddy",
+        "city": "Hyderabad",
+        "plan_id": "silver",
+        "plan_name": "Chhatri Silver",
+        "sum_insured": 1000000,
+        "policy_start_date": "2019-04-01",
+        "policy_age_months": 92,
+        "cover": "continuous since the policy start date",
+        "claims_paid_this_policy_year": 850000,
+        "available_sum_insured": 150000
+      },
+      "members": [
+        {
+          "name": "Deepa Reddy",
+          "relation": "self",
+          "age": 47,
+          "declared_conditions": "none"
+        },
+        {
+          "name": "Suresh Reddy",
+          "relation": "spouse",
+          "age": 51,
+          "declared_conditions": "hypertension"
+        }
+      ],
+      "past_claims": [
+        {
+          "member": "Suresh Reddy",
+          "date": "2026-07-12",
+          "treatment": "Coronary angioplasty",
+          "amount_paid": 850000
+        }
+      ]
+    }
+  ]
+}
