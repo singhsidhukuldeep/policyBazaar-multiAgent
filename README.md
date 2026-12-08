@@ -83,7 +83,7 @@ Then open the **`claim-copilot`** folder in VS Code (not the outer folder: Claud
 
 - **Every step is a prompt for Claude Code:** copy the box into the Claude Code panel. Claude runs the commands, and each prompt shows the command it will run, so you always see what happens. Two exceptions, on purpose: in chapter 2 you write one test file yourself, and in chapter 4 you edit `.env` yourself, because Claude Code is not allowed to read it.
 - 🗺️ means **Plan mode**: Claude reads and plans, but changes nothing until you approve. In VS Code, use the mode indicator under the prompt box or start the message with `/plan`. In a terminal session, `Shift+Tab` (on some Windows terminals, `Alt+M`).
-- **New conversation**: skills and subagents you create load when a conversation starts.
+- **New skills and subagents:** a skill you create appears by itself (if it does not, type `/reload-skills`). A subagent you create needs a **new conversation** (the `+` in the Claude Code panel).
 - **Windows:** Claude Code runs every command in its own shell, so the quoting problems of Windows PowerShell never come up.
 
 | Ask Claude Code | It runs |
@@ -99,7 +99,7 @@ Then open the **`claim-copilot`** folder in VS Code (not the outer folder: Claud
 | `OPENAI_API_KEY is empty` | you filled `.env.example`; fill `claim-copilot/.env` |
 | `uv` is not found | open a new terminal (and restart VS Code) after installing |
 | LangSmith returns 401/403 | check the key and, for EU accounts, `LANGSMITH_ENDPOINT` |
-| Claude does not see a skill or subagent you just made | start a new conversation |
+| Claude does not see a skill or subagent you just made | skill: type `/reload-skills`; subagent: start a new conversation |
 | a live test fails once | models vary: run it again; if it fails twice, read the failure with Claude |
 
 ### If you fall behind

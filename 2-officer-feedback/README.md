@@ -89,8 +89,7 @@ def test_officer_feedback_is_used_and_the_revision_comes_back_to_the_officer():
 Ask Claude Code to run it. **It must fail.** That red line is your proof of the bug.
 
 ```text
-Run the acceptance test I just wrote and show me the result. Do not change any file:
-uv run pytest -m live -k officer
+Run the live acceptance test I just wrote, tests/test_officer_feedback_live.py, and show me the result. Do not change any file.
 ```
 
 **You should see:** `AssertionError: assert 'answered' == 'waiting_for_officer'`. The officer said "send it back", and the system answered the customer. (The filter `-k officer` also runs an older Neha test, which passes: "1 failed, 1 passed" is expected.)
@@ -124,19 +123,44 @@ In the plan, list: each file you will change and why, any new state keys and wha
 - [ ] `note_to_officer` exists and the customer never sees it.
 - [ ] *How it behaves* in README.md is updated, and the human-written test is untouched.
 
+If the plan misses something, push back. Each of these is a prompt; send the ones that apply:
+
+```text
+If the officer says it was an accident, which agent has to change its work? Route the send-back to the supervisor, not only to the writer, so the estimator can run again.
+```
+
+```text
+After the accident, the verdict becomes partially_covered. Under your plan, does that revision come back to the officer? It must: every revision after a send-back returns to the officer, whatever its verdict. Make that a routing rule in code.
+```
+
+```text
+Do not put the officer's feedback into review_issues: that key means compliance objections, and it drives the rewrite counter. Use a separate key for the officer's feedback.
+```
+
 ### 2.3 Build it
 
 ```text
-The plan is approved. Implement it. Then run `uv run ruff check .`, `uv run pytest`, and `uv run pytest -m live -k officer`, and report each result honestly. Do not modify tests/test_officer_feedback_live.py.
+The plan is approved. Implement it. Then run the linter, the offline tests and the live officer tests, and report each result honestly. Do not modify tests/test_officer_feedback_live.py.
 ```
 
-**You should see:** lint clean, more offline tests than before (all green), and `2 passed` for the live officer tests. If Claude reports the human test failing, **do not let it edit the test.** Read the failure together: usually the revision went straight to the customer, or `note_to_officer` is missing.
+**You should see:** lint clean, more offline tests than before (all green), and `2 passed` for the live officer tests. If Claude reports the human test failing, **do not let it edit the test.** Ask for the failure instead:
+
+```text
+The human-written test tests/test_officer_feedback_live.py is failing. Show me the exact failure and explain which part of the behaviour is wrong. Do not modify that test.
+```
+
+Usually the revision went straight to the customer, or `note_to_officer` is missing.
 
 ### 2.4 See it work
 
 ```text
-Run this command, in which I play the claims officer: I send the draft back with feedback, then approve the revision. Walk me through what happened after my feedback: which agent the supervisor sent the work to, what changed in the estimate, and the team's note to me. Then show me the final decision:
-uv run copilot ask "My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1002 --officer-reply '{"action": "send_back", "officer": "R. Menon", "feedback": "The customer called: the knee was injured in a road accident last week. Re-check the waiting period."}' --officer-reply '{"action": "approve", "officer": "R. Menon"}'
+Ask the copilot this question, as customer CUST-1002, and play the claims officer R. Menon: when the draft waits for you, send it back with the feedback below; when the revision comes back, approve it. Then walk me through what happened after the feedback: which agent the supervisor sent the work to, what changed in the estimate, and the team's note to the officer. Finish with the final decision.
+
+The question:
+My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
+
+The officer's feedback:
+The customer called: the knee was injured in a road accident last week. Re-check the waiting period.
 ```
 
 **You should see:** the officer's feedback joins the team; the supervisor sends the work to the claim estimator; the new estimate uses a waiting period of 0 (an accident); the revision comes back to the officer with the team's note; after the approval, `partially_covered`, Rs 2,00,000, signed off by R. Menon.

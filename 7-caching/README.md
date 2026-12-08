@@ -75,6 +75,16 @@ Read the table against the safety table in the class notes, and push back where 
 - *"Does a test change this setting with monkeypatch? What happens to that test if we cache it?"*
 - *"How much time does caching this actually save per question?"*
 
+If the table proposes caching something per customer or a setting read at call time, push back. Send whichever applies:
+
+```text
+You propose caching get_policy_details. Who calls it, and for which customer? What would the second customer see? Remove it from the list.
+```
+
+```text
+guardrails_enabled() and tracing_enabled() read .env at call time on purpose, and tests change them with monkeypatch. Do not cache them.
+```
+
 Write down your final list: what you will cache, and what you will **not** cache and why.
 
 ### 7.4 Add the caches, and a test that proves one
@@ -93,10 +103,7 @@ Then run /self-verify.
 Three checks, from cheapest to most convincing:
 
 ```text
-Prove nothing has gone wrong. Run these three, one after the other, and report each result: the offline tests, one live test, and the experiment with the caches (show its averages and its link):
-uv run pytest
-uv run pytest -m live -k amit
-uv run python -m evals.policy_expert cached
+Prove nothing has gone wrong: run the offline tests, the live test for Amit, and the policy agent experiment again, named cached. Report each result, with the experiment's averages and its link.
 ```
 
 In LangSmith, compare **cached** with **baseline** (Datasets & Experiments → claim-copilot-policy-agent → select both → Compare):

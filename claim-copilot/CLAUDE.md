@@ -13,6 +13,7 @@ Guidance for Claude Code in this repository. Read README.md for the full picture
 - Live tests (real model, a few cents, ~4 min): `uv run pytest -m live` (one: `-k neha`)
 - Lint and format: `uv run ruff check .`, then `uv run ruff format .` (two commands: Windows PowerShell 5 has no `&&`)
 - Run: `uv run copilot ask "QUESTION" --customer CUST-1001` (add `--json` for machine-readable output)
+- When the copilot pauses, answer it with flags, used in order (each repeatable): `--customer-reply "TEXT"` for the customer, `--officer-reply "REPLY"` for the claims officer. `uv run copilot customers` lists the demo customers; `uv run copilot graph` prints the graph.
 - Add a dependency: `uv add NAME` (never pip install)
 
 ## Map

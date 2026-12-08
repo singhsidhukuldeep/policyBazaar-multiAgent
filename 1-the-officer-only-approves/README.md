@@ -37,6 +37,14 @@ In Plan mode 🗺️ Claude Code can read files and think, but it cannot edit or
 
 ## Do it
 
+### 1.0 Check your setup
+
+```text
+Check the codebase is ready: run the offline tests, then show me the demo customers.
+```
+
+**You should see:** `19 passed, 5 deselected`, then a table of 10 customers.
+
 ### 1.1 Tour the codebase 🗺️
 
 ```text
@@ -53,8 +61,8 @@ Point to file:line for each step. Keep it under 300 words. Do not change any fil
 ### 1.2 Run one claim
 
 ```text
-Run this command and show me each agent's report as it arrives, then the final decision:
-uv run copilot ask "My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1001
+Ask the copilot this question, as customer CUST-1001, and show me each agent's report as it arrives, then the final decision:
+My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
 ```
 
 **You should see:** every agent's report as it arrives, then `partially_covered` and **Rs 2,00,000**. Read the reports: which clause caused each deduction?
@@ -64,8 +72,12 @@ uv run copilot ask "My mother needs a knee replacement surgery. The hospital's e
 Neha's policy is only 14 months old, so the same surgery is rejected and goes to a claims officer. You are the officer, and you disagree:
 
 ```text
-Run this command, in which I play the claims officer and object, and show me the final decision:
-uv run copilot ask "My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1002 --officer-reply "NO, do not send this. It was a road accident, recheck the waiting period."
+Ask the copilot this question, as customer CUST-1002. When it waits for the claims officer, reply as the officer with exactly this text:
+NO, do not send this. It was a road accident, recheck the waiting period.
+Then show me the final decision.
+
+The question:
+My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
 ```
 
 Look at **Signed off by** in the final decision.
@@ -73,8 +85,12 @@ Look at **Signed off by** in the final decision.
 Now object the "proper" way, with a structured reply:
 
 ```text
-Run this command and show me the final decision:
-uv run copilot ask "My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1002 --officer-reply '{"officer": "R. Menon", "approved": false, "feedback": "It was a road accident."}'
+Ask the copilot the same question again, as customer CUST-1002. This time, reply as the officer with exactly this JSON:
+{"officer": "R. Menon", "approved": false, "feedback": "It was a road accident."}
+Then show me the final decision.
+
+The question:
+My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
 ```
 
 **You should see:** the rejection goes to the customer, *signed off by R. Menon*. The objection vanished.

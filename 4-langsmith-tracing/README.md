@@ -70,8 +70,8 @@ LANGSMITH_AGENT_ENVIRONMENT=local
 Run Amit's claim again:
 
 ```text
-Run this command and show me the final decision:
-uv run copilot ask "My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1001
+Ask the copilot this question again, as customer CUST-1001, and show me the final decision:
+My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
 ```
 
 Open https://smith.langchain.com, choose the agent **claim-copilot**, environment **local**, and open the newest trace. Walk it:
@@ -87,7 +87,7 @@ Open https://smith.langchain.com, choose the agent **claim-copilot**, environmen
 Make every run easy to find in LangSmith, in src/claim_copilot/app.py. Tracing is already on through .env. I want every run to be easy to find and to rate later:
 - Each graph run gets a config with: run_name ("claim question" for ask, "customer reply", "officer review"), tags ["claim-copilot", the model name from config.py], metadata {"customer_id", "thread_id"}, and a run_id we generate with uuid4.
 - Turn gets a new field run_id: the run that produced it.
-Do not add any LangSmith API calls yet, and keep everything working when tracing is off. Run `uv run pytest`, then run Amit's claim once and tell me its run_id.
+Do not add any LangSmith API calls yet, and keep everything working when tracing is off. Run the offline tests, then ask Amit's knee question once (customer CUST-1001) and tell me its run_id.
 ```
 
 **You should see:** the newest trace is now titled **claim question**, carries the tags `claim-copilot` and `gpt-6-luna`, and has `customer_id: CUST-1001` in its metadata.
@@ -95,8 +95,13 @@ Do not add any LangSmith API calls yet, and keep everything working when tracing
 ### 4.3 Find the officer's loop in a trace
 
 ```text
-Run this command, in which I play the claims officer: I send the draft back with feedback, then approve the revision. Show me the final decision:
-uv run copilot ask "My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1002 --officer-reply '{"action": "send_back", "officer": "R. Menon", "feedback": "The customer called: the knee was injured in a road accident last week. Re-check the waiting period."}' --officer-reply '{"action": "approve", "officer": "R. Menon"}'
+Ask the copilot this question, as customer CUST-1002, and play the claims officer R. Menon: when the draft waits for you, send it back with the feedback below; when the revision comes back, approve it. Show me the final decision.
+
+The question:
+My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
+
+The officer's feedback:
+The customer called: the knee was injured in a road accident last week. Re-check the waiting period.
 ```
 
 In LangSmith, open the trace named **officer review** and follow the feedback: `human_review` → `supervisor` → `claim_estimator` → `decision_writer` → `compliance_reviewer` → `human_review`. Then open the **Threads** view: the question and the review appear as one conversation.

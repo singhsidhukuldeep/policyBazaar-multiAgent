@@ -53,8 +53,13 @@ Describe what is recorded, and when, under "How it behaves" in README.md. Then r
 ### 5.2 Rate an answer, and find your rating
 
 ```text
-Run this command, in which the customer rates the answer as not helpful, and show me the final decision and whether the rating was recorded:
-uv run copilot ask "My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1001 --helpful no --comment "I wanted to know what I pay, not only what you pay."
+Ask the copilot this question, as customer CUST-1001. Then record the customer's rating of the answer: not helpful, with the comment below. Show me the final decision and whether the rating was recorded.
+
+The question:
+My mother needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
+
+The comment:
+I wanted to know what I pay, not only what you pay.
 ```
 
 In LangSmith, open the newest **claim question** trace and its **Feedback** tab: `customer_helpful: 0`, with your comment.
@@ -62,8 +67,13 @@ In LangSmith, open the newest **claim question** trace and its **Feedback** tab:
 ### 5.3 Find an officer's action
 
 ```text
-Run this command, in which I play the claims officer: I send the draft back with feedback, then approve the revision. Show me the final decision:
-uv run copilot ask "My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?" --customer CUST-1002 --officer-reply '{"action": "send_back", "officer": "R. Menon", "feedback": "The customer called: the knee was injured in a road accident last week. Re-check the waiting period."}' --officer-reply '{"action": "approve", "officer": "R. Menon"}'
+Ask the copilot this question, as customer CUST-1002, and play the claims officer R. Menon: when the draft waits for you, send it back with the feedback below; when the revision comes back, approve it. Show me the final decision.
+
+The question:
+My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
+
+The officer's feedback:
+The customer called: the knee was injured in a road accident last week. Re-check the waiting period.
 ```
 
 In LangSmith, find `officer_action: send_back` on the **claim question** run: the run that produced the draft the officer rejected.

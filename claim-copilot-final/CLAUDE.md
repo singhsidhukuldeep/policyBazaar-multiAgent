@@ -13,6 +13,7 @@ Guidance for Claude Code in this repository. Read README.md for the full picture
 - Live tests (real model, a few cents, ~6 min): `uv run pytest -m live` (one: `-k neha`)
 - Lint and format: `uv run ruff check .`, then `uv run ruff format .` (two commands: Windows PowerShell 5 has no `&&`)
 - Run: `uv run copilot ask "QUESTION" --customer CUST-1001` (add `--json` for machine-readable output)
+- When the copilot pauses, answer it with flags, used in order (each repeatable): `--customer-reply "TEXT"` for the customer, and `--officer-reply '{"action": "approve|edit|send_back", "officer": "NAME", "answer": "... (edit)", "feedback": "... (send_back)"}'` for the claims officer. `--helpful yes|no` with `--comment "TEXT"` records the customer's rating of the final answer. `uv run copilot customers` lists the demo customers.
 - Web UI: `uv run copilot-ui`
 - Evaluate the policy agent (a LangSmith experiment, about a minute): `uv run python -m evals.policy_expert NAME`
 - Verify a change: `/self-verify` (add `live` for live tests). Independent review: `/review-panel <what changed>`.
