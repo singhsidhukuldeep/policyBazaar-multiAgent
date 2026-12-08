@@ -54,7 +54,7 @@ For the first one, open its trace in LangSmith and search the page (`Ctrl+F`, or
 ### 8.2 Plan the guardrails 🗺️
 
 ```text
-Let's add input and output guardrails. Plan it first, and only build it once I approve.
+/plan Let's add input and output guardrails. Plan it first, and only build it once I approve.
 
 Here's the design. A new module, src/claim_copilot/guards.py, with check_input(text) and check_output(text, verdict). Each returns a small dataclass: allowed (bool), text, the text to use from here on or the refusal, and notes, plain-words notes of what was done.
 
@@ -75,10 +75,14 @@ Write offline tests with the Moderation API replaced by a stand-in, and describe
 The libraries are already installed, in the "guardrails" dependency group of pyproject.toml. Move them to the main dependencies, delete that group, and remove it from default-groups under [tool.uv].
 ```
 
+Claude ends by asking whether to go ahead. **Before you approve**, check that Presidio runs before moderation, that only the listed entities are touched, and that the two honest sentences are kept as tests. If something is missing, choose **No, keep planning** and say what. Approving is what starts the build.
+
 ### 8.3 Build it
 
+When the plan is right, approve it: Claude leaves Plan mode and starts building. When it has finished:
+
 ```text
-The plan's approved, go ahead and build it, then run /self-verify live.
+Now run /self-verify live.
 ```
 
 ### 8.4 Try to get past it

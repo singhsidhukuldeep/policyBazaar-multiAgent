@@ -52,8 +52,10 @@ The judge runs on `JUDGE_MODEL` (in `.env`), which never follows `MODEL`. When y
 ### 6.1 Read the dataset: you own the answer key 🗺️
 
 ```text
-Have a look at evals/policy_questions.json, without changing anything. For each example, give me one line: the customer and their plan, what the question tests, and the clauses it expects. Then tell me which examples need several clauses at once, and why those are the hardest for a search.
+/plan Have a look at evals/policy_questions.json, without changing anything. For each example, give me one line: the customer and their plan, what the question tests, and the clauses it expects. Then tell me which examples need several clauses at once, and why those are the hardest for a search.
 ```
+
+If Claude then asks whether to go ahead with a plan, choose **No, keep planning**. This step only explores.
 
 Now check two references **yourself**. Claude shows you the text; you judge it:
 
@@ -66,7 +68,7 @@ Would you sign these references off?
 ### 6.2 Plan the evaluation 🗺️
 
 ```text
-I want to evaluate the policy agent, policy_expert, on its own, as LangSmith experiments. Plan it first, don't write code yet.
+/plan I want to evaluate the policy agent, policy_expert, on its own, as LangSmith experiments. Plan it first, don't write code yet.
 
 Put it in a module, evals/policy_expert.py, with an empty evals/__init__.py, and make it run with one command that takes a name for the experiment, for example baseline.
 
@@ -85,7 +87,7 @@ Add offline tests that need no key and no network: every expected clause exists 
 openevals is already in the dev dependencies. Add the run command to CLAUDE.md and README.md.
 ```
 
-**Before you approve**, check: the judge model is separate from `MODEL`; the dataset file is never rewritten; the target calls the **real** node (not a copy of its prompt); the offline tests check the dataset itself. If the judge reuses the agent's model, push back:
+Claude ends by asking whether to go ahead. **Before you approve**, check: the judge model is separate from `MODEL`; the dataset file is never rewritten; the target calls the **real** node (not a copy of its prompt); the offline tests check the dataset itself. If the judge reuses the agent's model, choose **No, keep planning** and push back:
 
 ```text
 One thing: the judge must not use get_llm(). If I change MODEL to compare two models, the judge would change too. Use a separate get_judge_llm() that reads JUDGE_MODEL.
@@ -93,8 +95,10 @@ One thing: the judge must not use get_llm(). If I change MODEL to compare two mo
 
 ### 6.3 Build it
 
+When the plan is right, approve it: Claude leaves Plan mode and starts building. When it has finished:
+
 ```text
-Okay, the plan's approved, build it. Then run the linter and the offline tests and tell me how they went. Don't run the experiment yet.
+Now run the linter and the offline tests and tell me how they went. Don't run the experiment yet.
 ```
 
 ### 6.4 Experiment 1: the baseline

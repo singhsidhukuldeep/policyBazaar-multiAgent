@@ -48,7 +48,7 @@ Hey, before we start, can you check this codebase is ready? Run the offline test
 ### 1.1 Tour the codebase 🗺️
 
 ```text
-So, Claude Code built this codebase from my prototype notebook and a one-page PRD, and before I change anything I want to understand it. Read README.md and CLAUDE.md, then skim through src/claim_copilot/.
+/plan So, Claude Code built this codebase from my prototype notebook and a one-page PRD, and before I change anything I want to understand it. Read README.md and CLAUDE.md, then skim through src/claim_copilot/.
 
 Then explain it to me in plain words, no code. First, what happens step by step when a customer asks a question: which agent runs when, and who decides. Second, where does a person step in, and what can each person do at that point. Third, which parts are plain Python, so certain, and which are model calls, so judgement.
 
@@ -56,6 +56,8 @@ Point me to the file:line for each step, keep it under 300 words, and don't chan
 ```
 
 **You should see:** supervisor → customer_agent → policy_expert → claim_estimator → decision_writer → compliance_reviewer, then `human_review` if the claim is rejected. The calculator and the compliance rules are plain Python.
+
+This prompt starts with `/plan`, so Claude answers in Plan mode and can't change any file. If it then asks whether to go ahead with a plan, choose **No, keep planning** (or press `Esc`). Before the next step, switch the mode back, with the mode selector under the prompt box.
 
 ### 1.2 Run one claim
 
@@ -97,12 +99,14 @@ My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,0
 ### 1.4 Find out why 🗺️
 
 ```text
-Something's wrong with the claims officer's review. I reproduced it: the officer replied "NO, do not send this. It was a road accident, recheck the waiting period." and the customer still got the rejection, "signed off by NO, do not send this...". And when the officer replied with {"officer": "R. Menon", "approved": false}, it got signed off by R. Menon.
+/plan Something's wrong with the claims officer's review. I reproduced it: the officer replied "NO, do not send this. It was a road accident, recheck the waiting period." and the customer still got the rejection, "signed off by NO, do not send this...". And when the officer replied with {"officer": "R. Menon", "approved": false}, it got signed off by R. Menon.
 
 Don't change anything yet, just investigate. Trace the officer's reply from the CLI all the way to the graph state: every function it goes through, with file:line. Tell me exactly why every reply turns into a sign-off, and what happens to keys like "approved": false. After a sign-off, can the draft ever go back to the team? Show me the graph edge that decides that. And list every place that would have to change so an officer can approve, edit, or send the draft back with feedback the team actually acts on.
 ```
 
 **You should see:** in `humans.py`, a plain-text reply becomes `{"officer": reply}`, and only the `officer` key is ever read. In `graph.py`, the only edge out of `human_review` goes to the end. There is no road back to the team.
+
+This prompt starts with `/plan`, so Claude answers in Plan mode and can't change any file. If it then asks whether to go ahead with a plan, choose **No, keep planning** (or press `Esc`). Before the next step, switch the mode back, with the mode selector under the prompt box.
 
 ---
 

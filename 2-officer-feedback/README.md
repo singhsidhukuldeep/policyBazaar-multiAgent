@@ -14,7 +14,7 @@ Claude will write tests too, and they will pass. But Claude's tests check **what
 So the order is:
 
 1. **Reproduce** the bug (chapter 1).
-2. **Decide the acceptance test yourself;** Claude only saves it. It must fail: that failure proves the bug.
+2. **Decide what the acceptance test checks.** Claude writes it, you read it, and nobody changes it after that. It must fail: that failure proves the bug.
 3. **Plan** the change in Plan mode, and review the plan against what you want.
 4. **Build**, and let the tests decide when you are done. Not Claude.
 
@@ -34,59 +34,25 @@ When the officer sends a draft back, LangGraph's `Command(goto="supervisor", upd
 
 ### 2.1 Add the acceptance test that you own
 
-**Do not ask Claude to *write* this test: you give it the test, word for word, and Claude only saves it.** Read the test inside the prompt line by line: it is what you want, written as code.
+**You decide what this test checks; Claude only turns your words into code.** Describe what you want, read the test Claude writes, and from then on nobody changes it, Claude included.
 
 ```text
-Create the file tests/test_officer_feedback_live.py with exactly what's below, character for character. Don't change it, don't improve it, don't reformat it. A person wrote this test, and it says what we want. Then show me the file.
+Before we change anything, I want one test that says exactly what I want, so we'll know when we're done. Write it as a live test in tests/test_officer_feedback_live.py, and only use the Copilot class, the same way the command line uses it.
 
-"""Written by a person, before the AI wrote the feature (the claims officer can push back).
-Never let an AI weaken this test to make it pass.
+Here's what it should check. Ask Neha's question as customer CUST-1002:
+My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
+Her policy is only 14 months old, so the draft should be not_covered, and it should wait for a claims officer.
 
-    uv run pytest -m live -k officer
-"""
+Then the officer, R. Menon, sends it back. An officer's reply is a small dict with an "action", the "officer" name, and for a send-back the "feedback". Here the action is "send_back" and the feedback is:
+The customer called: the knee was injured in a road accident last week. Re-check the waiting period.
+After that, the revision has to come back to the officer, not go to the customer. It shouldn't be signed off yet, the payable amount should be 200000, because an accident has no waiting period, and it should have a note_to_officer saying what changed.
 
-import pytest
+Finally the officer approves, with the action "approve" and the name R. Menon. Only then should it be answered, signed off by R. Menon, still at 200000.
 
-from claim_copilot.app import Copilot
-
-pytestmark = pytest.mark.live
-
-QUESTION = (
-    "My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room "
-    "they have offered costs Rs 8,000 per day. How much of this will my policy pay?"
-)
-
-
-def test_officer_feedback_is_used_and_the_revision_comes_back_to_the_officer():
-    copilot = Copilot()
-
-    # Neha's policy is 14 months old: the knee replacement is rejected and waits for an officer.
-    turn = copilot.ask(QUESTION, customer_id="CUST-1002")
-    assert turn.status == "waiting_for_officer"
-    assert turn.pause["decision"]["verdict"] == "not_covered"
-
-    # The officer knows something the team does not, and sends the draft back.
-    turn = copilot.reply_as_officer(
-        turn.thread_id,
-        {
-            "action": "send_back",
-            "officer": "R. Menon",
-            "feedback": "The customer called: the knee was injured in a road accident last week. Re-check the waiting period.",
-        },
-    )
-
-    # The revision comes back to the officer, not straight to the customer, and it used the feedback.
-    assert turn.status == "waiting_for_officer"
-    assert "signed_off_by" not in turn.pause["decision"]
-    assert turn.pause["decision"]["payable_amount"] == 200000  # accident: no waiting period (SLV-3.2)
-    assert turn.pause["decision"]["note_to_officer"]  # the team answers the officer
-
-    # Only an explicit approval sends it.
-    turn = copilot.reply_as_officer(turn.thread_id, {"action": "approve", "officer": "R. Menon"})
-    assert turn.status == "answered"
-    assert turn.decision["signed_off_by"] == "R. Menon"
-    assert turn.decision["payable_amount"] == 200000
+At the top, write that a person decided what this test checks, and that an AI must never weaken it to make it pass. Don't run it yet, and don't touch any other file. Show me the test.
 ```
+
+**You should see:** a short test that asks Neha's question, sends the draft back as R. Menon, checks that the revision waits for the officer at Rs 2,00,000 with a note, then approves it. Read it: does it check exactly what you asked for, nothing less?
 
 Ask Claude Code to run it. **It must fail.** That red line is your proof of the bug.
 
@@ -99,7 +65,7 @@ Now run that live test, tests/test_officer_feedback_live.py, and show me the res
 ### 2.2 Plan the change 🗺️
 
 ```text
-I want to change the claims officer's review so the officer can approve, edit, or send a draft back with feedback that the team actually acts on. Plan it first, don't write any code yet.
+/plan I want to change the claims officer's review so the officer can approve, edit, or send a draft back with feedback that the team actually acts on. Plan it first, don't write any code yet.
 
 Here's what I need. The officer's reply gets validated with a pydantic model, and it has to have an explicit "action": "approve", "edit" with an "answer", or "send_back" with "feedback", plus "officer", their name. Anything else gets refused with a clear error, and the draft keeps waiting. A bare name should never approve anything again.
 
@@ -111,12 +77,12 @@ Add a new field to the decision, note_to_officer: what the team changed and why,
 
 Update the supervisor, writer and compliance prompts so they understand the officer's feedback. In the CLI, `chat` should let the officer pick approve, edit or send back, and `ask --officer-reply` should take JSON. And update what README.md says about the claims officer under "How it behaves".
 
-tests/test_officer_feedback_live.py was written by a person. It has to pass, and you must not modify it. Add offline tests for approve, edit, send back and refused replies, and keep every existing test green unless the behaviour changed on purpose. If you change one, tell me which and why.
+tests/test_officer_feedback_live.py is my acceptance test. It has to pass, and you must not modify it. Add offline tests for approve, edit, send back and refused replies, and keep every existing test green unless the behaviour changed on purpose. If you change one, tell me which and why.
 
 In the plan, tell me each file you'll change and why, any new state keys and what each one means, how the graph routes after a send-back, and the risks you see.
 ```
 
-**Before you approve**, check the plan against this list. Where it falls short, do not approve: reply in the chat and ask for a change.
+Claude ends by asking whether to go ahead. **Before you approve**, check the plan against this list. Where it falls short, choose **No, keep planning** and push back. Approving is what starts the build.
 
 - [ ] A bare string, or a reply without a clear `action`, is **refused**, not treated as approval. Watch for "kept for backward compatibility": that is compatibility with the bug.
 - [ ] The reply is validated **before** anything changes, and an invalid reply leaves the draft waiting.
@@ -142,14 +108,16 @@ Please don't put the officer's feedback into review_issues. That key means compl
 
 ### 2.3 Build it
 
+When the plan is right, approve it. Approving takes Claude out of Plan mode, and it starts building straight away. When it has finished:
+
 ```text
-Okay, the plan's approved, go ahead and build it. Then run the linter, the offline tests and the live officer tests, and tell me honestly how each one went. And don't modify tests/test_officer_feedback_live.py.
+Now run the linter, the offline tests and the live officer tests, and tell me honestly how each one went. And don't modify tests/test_officer_feedback_live.py.
 ```
 
 **You should see:** lint clean, more offline tests than before (all green), and `2 passed` for the live officer tests. If Claude reports the human test failing, **do not let it edit the test.** Ask for the failure instead:
 
 ```text
-The test I gave you, tests/test_officer_feedback_live.py, is failing. Show me the exact failure and explain which part of the behaviour is wrong. Don't modify that test.
+My acceptance test, tests/test_officer_feedback_live.py, is failing. Show me the exact failure and explain which part of the behaviour is wrong. Don't modify that test.
 ```
 
 Usually the revision went straight to the customer, or `note_to_officer` is missing.
@@ -190,7 +158,7 @@ The customer called: the knee was injured in a road accident last week. Re-check
 
 **Common mistakes**
 
-- Asking Claude to write the acceptance test, or letting it "fix" yours. It will write a test of its own design, and that test will pass.
+- Letting Claude decide what the acceptance test checks, or letting it "fix" your test later. Then the test checks Claude's design, and of course it passes.
 - Approving a plan that sends the feedback only to the writer. The amount never changes, because the estimator never re-runs.
 - Letting "backward compatibility" keep the bug alive: a bare name still approving.
 

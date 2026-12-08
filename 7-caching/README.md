@@ -59,7 +59,7 @@ Open your **baseline** experiment from chapter 6 in LangSmith, open one row's tr
 ### 7.2 Find the candidates with subagents 🗺️
 
 ```text
-Each search_policy_wording step takes more than a second, but searching 132 clauses in memory should take milliseconds, and we're making far more embedding requests than we have clauses. Find out why, but don't change anything.
+/plan Each search_policy_wording step takes more than a second, but searching 132 clauses in memory should take milliseconds, and we're making far more embedding requests than we have clauses. Find out why, but don't change anything.
 
 Use three Explore subagents in parallel, one per area: the first on src/claim_copilot/config.py and data.py; the second on tools.py and the agents, so specialists.py, supervisor.py, writer.py and compliance.py; and the third on app.py, cli.py and evals/.
 
@@ -67,6 +67,8 @@ Each one lists every function that does expensive work which could give the same
 
 Then put their findings together in one table: function, what it costs, calls per question, safe to cache?, and why. A function is NOT safe to cache if its result depends on the customer, the conversation, the time or a setting read at call time, if its arguments aren't hashable, if callers might change the object it returns, or if it's cheap anyway.
 ```
+
+If Claude then asks whether to go ahead with a plan, choose **No, keep planning**. This step only explores. First you check the table, in 7.3.
 
 ### 7.3 You decide
 
@@ -90,6 +92,8 @@ guardrails_enabled() and tracing_enabled() read .env at call time on purpose, an
 Write down your final list: what you will cache, and what you will **not** cache and why.
 
 ### 7.4 Add the caches, and a test that proves one
+
+When the list is right, switch the mode back, with the mode selector under the prompt box. Then:
 
 ```text
 Okay, cache exactly the functions we agreed on with functools.lru_cache, and nothing else. Add a one-line comment where it helps a reader see why a cache is safe.

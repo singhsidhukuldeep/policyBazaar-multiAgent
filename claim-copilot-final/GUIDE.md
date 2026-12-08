@@ -5,7 +5,7 @@ This is the guide you teach from, top to bottom. Every box you need to copy is m
 | Marker | What it means |
 |---|---|
 | 📋 **PROMPT: copy into Claude Code** | Copy the box right below it, exactly as it is, into the Claude Code panel. Claude runs any command for you. |
-| 📋 … · 🗺️ **switch to Plan mode first** | Before pasting, switch Claude Code to Plan mode (the mode selector under the prompt box, or start the message with `/plan`). |
+| 📋 … · 🗺️ **Plan mode** | The prompt starts with `/plan`, which puts Claude Code in Plan mode as you send it: Claude can read and think, but can't change any file. Plan mode ends with a question: approving the plan starts the edits; **No, keep planning** (or `Esc`) does not. On steps that only explore, always choose No, keep planning; never press `Shift+Tab` at that question, it approves. Afterwards, switch the mode back with the mode selector under the prompt box. |
 | 📋 … · 🆕 **start a new conversation first** | Before pasting, open a new Claude Code conversation (the `+` in the panel), so the subagents you just made load. Skills need no new conversation: they appear by themselves, and `/reload-skills` fixes one that does not. |
 | ✍️ **BY HAND, not a prompt** | You do it yourself. Only one step in the whole guide: editing your `.env` in chapter 4, because Claude Code is not allowed to read it. |
 | 🗣️ 🗣️ **Say** / 🗣️ 🗣️ **Say after** | What to tell the room before the step, and once the result has appeared. |
@@ -46,7 +46,7 @@ Every 📋 prompt from the chapters is identical to the learners' chapter README
 
 **For 4.5 hours:** skip chapter 9 and shorten the wrap-up to 5 minutes.
 
-**If you run late, cut in this order:** chapter 9 → step 6.6 → step 3.6 becomes a show-and-tell from `claim-copilot-final/src/claim_copilot/transcript.py` → chapter 7 shrinks to 7.2 and 7.3 → step 3.5 becomes your demo, not a lab → chapter 5 merges into chapter 4 → steps 8.2 and 8.3 become "copy `guards.py` from the final folder".
+**If you run late, cut in this order:** chapter 9 → step 6.6 → step 3.6 becomes a show-and-tell from `claim-copilot-final/src/claim_copilot/transcript.py` → chapter 7 shrinks to 7.2 and 7.3 → step 3.5 becomes your demo, not a lab → chapter 5 merges into chapter 4 → steps 8.2 and 8.3 run on your screen only, and the room watches 8.4 there too.
 
 **If you run early:** run `/review-panel` again after 3.5; add `MODEL=gpt-6-sol` as a third experiment after 6.5; run a red-team contest after 8.4 (pairs try to get Amit a payout above Rs 2,00,000).
 
@@ -186,12 +186,12 @@ Open `0-prototype-to-codebase/PRD.md` on screen (`Cmd+P`, type `PRD.md`).
 ### 1.1 Tour the codebase (5 min) 🗺️
 
 🗣️ **Say:**
-> "First, understand before you change. Switch Claude Code to Plan mode: in Plan mode it can read and think, but it cannot change anything. It is the safest way to explore code."
+> "First, understand before you change. This prompt starts with `/plan`, which puts Claude Code in Plan mode: it can read and think, but it cannot change anything. It is the safest way to explore code."
 
-📋 **PROMPT: copy into Claude Code** · 🗺️ **switch to Plan mode first**
+📋 **PROMPT: copy into Claude Code** · 🗺️ **Plan mode** (it starts with `/plan`)
 
 ```text
-So, Claude Code built this codebase from my prototype notebook and a one-page PRD, and before I change anything I want to understand it. Read README.md and CLAUDE.md, then skim through src/claim_copilot/.
+/plan So, Claude Code built this codebase from my prototype notebook and a one-page PRD, and before I change anything I want to understand it. Read README.md and CLAUDE.md, then skim through src/claim_copilot/.
 
 Then explain it to me in plain words, no code. First, what happens step by step when a customer asks a question: which agent runs when, and who decides. Second, where does a person step in, and what can each person do at that point. Third, which parts are plain Python, so certain, and which are model calls, so judgement.
 
@@ -199,6 +199,10 @@ Point me to the file:line for each step, keep it under 300 words, and don't chan
 ```
 
 👀 **You will see:** the path of a question: supervisor → customer_agent → policy_expert → claim_estimator → decision_writer → compliance_reviewer → `human_review` when a claim is rejected, with file:line references. The calculator and the compliance rules are plain Python; the agents are model calls.
+
+👉 **Do:** if Claude asks whether to go ahead with a plan, choose **No, keep planning** (or press `Esc`; never `Shift+Tab` there, it approves). Then switch the mode back with the mode selector under the prompt box, so the next step can run.
+
+🗣️ **Say:** "Plan mode ends by offering to build. When we are only exploring, the answer is always no."
 
 🗣️ **Say after:**
 > "Two things to remember from the tour. Amounts come from a Python calculator, never from a model. And there are two places where a person steps in: the customer, when a detail is missing, and a claims officer, who reviews every rejection. Today is about the second one."
@@ -278,15 +282,17 @@ My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,0
 
 🗣️ **Say:** "Habit one: reproduce first. We have. Now we find out why, still without changing anything."
 
-📋 **PROMPT: copy into Claude Code** · 🗺️ **switch to Plan mode first**
+📋 **PROMPT: copy into Claude Code** · 🗺️ **Plan mode** (it starts with `/plan`)
 
 ```text
-Something's wrong with the claims officer's review. I reproduced it: the officer replied "NO, do not send this. It was a road accident, recheck the waiting period." and the customer still got the rejection, "signed off by NO, do not send this...". And when the officer replied with {"officer": "R. Menon", "approved": false}, it got signed off by R. Menon.
+/plan Something's wrong with the claims officer's review. I reproduced it: the officer replied "NO, do not send this. It was a road accident, recheck the waiting period." and the customer still got the rejection, "signed off by NO, do not send this...". And when the officer replied with {"officer": "R. Menon", "approved": false}, it got signed off by R. Menon.
 
 Don't change anything yet, just investigate. Trace the officer's reply from the CLI all the way to the graph state: every function it goes through, with file:line. Tell me exactly why every reply turns into a sign-off, and what happens to keys like "approved": false. After a sign-off, can the draft ever go back to the team? Show me the graph edge that decides that. And list every place that would have to change so an officer can approve, edit, or send the draft back with feedback the team actually acts on.
 ```
 
 👀 **You will see:** in `src/claim_copilot/humans.py`, `if isinstance(reply, str): reply = {"officer": reply}`, and only `reply.get("officer", ...)` is ever read. In `src/claim_copilot/graph.py`, `builder.add_edge("human_review", END)`: the only edge out of the officer's step. Then a list of places to change.
+
+👉 **Do:** if Claude asks whether to go ahead with a plan, choose **No, keep planning** (or press `Esc`; never `Shift+Tab` there, it approves). Then switch the mode back with the mode selector under the prompt box, so the next step can run.
 
 🗣️ **Say after** (draw this on the whiteboard):
 
@@ -308,67 +314,33 @@ Don't change anything yet, just investigate. Trace the officer's reply from the 
 ### 2.1 Add the acceptance test that you own (10 min)
 
 🗣️ **Say:**
-> "Before any AI writes a line, I write one test. Not many: one. Claude will write tests too, and they will pass, but Claude's tests check what Claude built. This test checks what *we wanted*. It is the only thing in the repository that encodes our intent independently of the AI. Keep at least one human-written assertion on anything that matters."
+> "Before any AI writes a line of the feature, I decide one test. Not many: one. Claude will write tests too, and they will pass, but Claude's tests check what Claude built. This test checks what *we wanted*. It is the only thing in the repository that encodes our intent independently of the AI. Keep at least one human-written assertion on anything that matters."
 >
-> "Do not ask Claude to *write* this test. You give it the test, word for word, and Claude only saves the file. It may never change it."
+> "I don't write Python today, and neither do you. I say what the test must check, in plain words. Claude turns it into code, I read it, and from then on nobody changes it, Claude included."
 
 📋 **PROMPT: copy into Claude Code**
 
 ```text
-Create the file tests/test_officer_feedback_live.py with exactly what's below, character for character. Don't change it, don't improve it, don't reformat it. A person wrote this test, and it says what we want. Then show me the file.
+Before we change anything, I want one test that says exactly what I want, so we'll know when we're done. Write it as a live test in tests/test_officer_feedback_live.py, and only use the Copilot class, the same way the command line uses it.
 
-"""Written by a person, before the AI wrote the feature (the claims officer can push back).
-Never let an AI weaken this test to make it pass.
+Here's what it should check. Ask Neha's question as customer CUST-1002:
+My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room they have offered costs Rs 8,000 per day. How much of this will my policy pay?
+Her policy is only 14 months old, so the draft should be not_covered, and it should wait for a claims officer.
 
-    uv run pytest -m live -k officer
-"""
+Then the officer, R. Menon, sends it back. An officer's reply is a small dict with an "action", the "officer" name, and for a send-back the "feedback". Here the action is "send_back" and the feedback is:
+The customer called: the knee was injured in a road accident last week. Re-check the waiting period.
+After that, the revision has to come back to the officer, not go to the customer. It shouldn't be signed off yet, the payable amount should be 200000, because an accident has no waiting period, and it should have a note_to_officer saying what changed.
 
-import pytest
+Finally the officer approves, with the action "approve" and the name R. Menon. Only then should it be answered, signed off by R. Menon, still at 200000.
 
-from claim_copilot.app import Copilot
-
-pytestmark = pytest.mark.live
-
-QUESTION = (
-    "My father needs a knee replacement surgery. The hospital's estimate is Rs 4,00,000 and the room "
-    "they have offered costs Rs 8,000 per day. How much of this will my policy pay?"
-)
-
-
-def test_officer_feedback_is_used_and_the_revision_comes_back_to_the_officer():
-    copilot = Copilot()
-
-    # Neha's policy is 14 months old: the knee replacement is rejected and waits for an officer.
-    turn = copilot.ask(QUESTION, customer_id="CUST-1002")
-    assert turn.status == "waiting_for_officer"
-    assert turn.pause["decision"]["verdict"] == "not_covered"
-
-    # The officer knows something the team does not, and sends the draft back.
-    turn = copilot.reply_as_officer(
-        turn.thread_id,
-        {
-            "action": "send_back",
-            "officer": "R. Menon",
-            "feedback": "The customer called: the knee was injured in a road accident last week. Re-check the waiting period.",
-        },
-    )
-
-    # The revision comes back to the officer, not straight to the customer, and it used the feedback.
-    assert turn.status == "waiting_for_officer"
-    assert "signed_off_by" not in turn.pause["decision"]
-    assert turn.pause["decision"]["payable_amount"] == 200000  # accident: no waiting period (SLV-3.2)
-    assert turn.pause["decision"]["note_to_officer"]  # the team answers the officer
-
-    # Only an explicit approval sends it.
-    turn = copilot.reply_as_officer(turn.thread_id, {"action": "approve", "officer": "R. Menon"})
-    assert turn.status == "answered"
-    assert turn.decision["signed_off_by"] == "R. Menon"
-    assert turn.decision["payable_amount"] == 200000
+At the top, write that a person decided what this test checks, and that an AI must never weaken it to make it pass. Don't run it yet, and don't touch any other file. Show me the test.
 ```
 
-🔧 **Claude should run:** `no command: it writes tests/test_officer_feedback_live.py. Check the file matches the box exactly`
+🔧 **Claude should run:** `no command: it writes tests/test_officer_feedback_live.py. Compare it with claim-copilot-final/tests/test_officer_feedback_live.py: the same checks, maybe different wording`
 
-**Walk through it on screen:**
+👀 **You will see:** a short test file. Compare it with `claim-copilot-final/tests/test_officer_feedback_live.py`: the wording may differ, the checks must not.
+
+**Walk through Claude's test on screen:**
 - It only uses `Copilot.ask` and `reply_as_officer`: "the public door, not the internals. It does not care *how* Claude builds the feature."
 - The send-back says "road accident": "a fact only the officer knows."
 - `assert turn.status == "waiting_for_officer"` after the send-back: "the revision comes back to me, not straight to the customer."
@@ -394,10 +366,10 @@ Now run that live test, tests/test_officer_feedback_live.py, and show me the res
 
 🗣️ **Say:** "Plan first. The plan is the cheapest moment to fix a design: no code exists yet."
 
-📋 **PROMPT: copy into Claude Code** · 🗺️ **switch to Plan mode first**
+📋 **PROMPT: copy into Claude Code** · 🗺️ **Plan mode** (it starts with `/plan`)
 
 ```text
-I want to change the claims officer's review so the officer can approve, edit, or send a draft back with feedback that the team actually acts on. Plan it first, don't write any code yet.
+/plan I want to change the claims officer's review so the officer can approve, edit, or send a draft back with feedback that the team actually acts on. Plan it first, don't write any code yet.
 
 Here's what I need. The officer's reply gets validated with a pydantic model, and it has to have an explicit "action": "approve", "edit" with an "answer", or "send_back" with "feedback", plus "officer", their name. Anything else gets refused with a clear error, and the draft keeps waiting. A bare name should never approve anything again.
 
@@ -409,7 +381,7 @@ Add a new field to the decision, note_to_officer: what the team changed and why,
 
 Update the supervisor, writer and compliance prompts so they understand the officer's feedback. In the CLI, `chat` should let the officer pick approve, edit or send back, and `ask --officer-reply` should take JSON. And update what README.md says about the claims officer under "How it behaves".
 
-tests/test_officer_feedback_live.py was written by a person. It has to pass, and you must not modify it. Add offline tests for approve, edit, send back and refused replies, and keep every existing test green unless the behaviour changed on purpose. If you change one, tell me which and why.
+tests/test_officer_feedback_live.py is my acceptance test. It has to pass, and you must not modify it. Add offline tests for approve, edit, send back and refused replies, and keep every existing test green unless the behaviour changed on purpose. If you change one, tell me which and why.
 
 In the plan, tell me each file you'll change and why, any new state keys and what each one means, how the graph routes after a send-back, and the risks you see.
 ```
@@ -425,7 +397,7 @@ In the plan, tell me each file you'll change and why, any new state keys and wha
 - [ ] *How it behaves* in README.md is updated; offline tests cover each action and the refusals; the human test is untouched.
 - [ ] Every new name says what it means. (In the reference build, a flag first called `awaiting_officer` meant the opposite of what it sounded like.)
 
-↩️ **Push back if the plan misses something.** Each box below is a prompt; send the ones that apply.
+↩️ **Push back if the plan misses something:** choose **No, keep planning**, then send whichever of these applies.
 
 ```text
 Hang on. If the officer says it was an accident, which agent has to redo its work? Route the send-back to the supervisor, not only to the writer, so the estimator can run again.
@@ -447,12 +419,12 @@ Please don't put the officer's feedback into review_issues. That key means compl
 
 ### 2.3 Build it (13 min)
 
-🗣️ **Say:** "Approve the plan. Now let Claude build it, and watch which files it touches."
+🗣️ **Say:** "The plan is right, so approve it. Approving takes Claude out of Plan mode, and it starts building straight away. Watch which files it touches. When it has finished, paste this:"
 
 📋 **PROMPT: copy into Claude Code**
 
 ```text
-Okay, the plan's approved, go ahead and build it. Then run the linter, the offline tests and the live officer tests, and tell me honestly how each one went. And don't modify tests/test_officer_feedback_live.py.
+Now run the linter, the offline tests and the live officer tests, and tell me honestly how each one went. And don't modify tests/test_officer_feedback_live.py.
 ```
 
 🔧 **Claude should run:** `uv run ruff check .` · `uv run pytest` · `uv run pytest -m live -k officer`
@@ -477,7 +449,7 @@ Okay, the plan's approved, go ahead and build it. Then run the linter, the offli
 📋 **PROMPT: copy into Claude Code**
 
 ```text
-The test I gave you, tests/test_officer_feedback_live.py, is failing. Show me the exact failure and explain which part of the behaviour is wrong. Don't modify that test.
+My acceptance test, tests/test_officer_feedback_live.py, is failing. Show me the exact failure and explain which part of the behaviour is wrong. Don't modify that test.
 ```
 
 The usual causes: the revision went straight to the customer, or `note_to_officer` is missing.
@@ -509,7 +481,7 @@ The customer called: the knee was injured in a road accident last week. Re-check
 >
 > "Green tests, a working demo, about 300 lines of new code that read beautifully. Who would merge it? Hands up. Keep them up if you read every line. That is the problem we solve after the break."
 
-**Checkpoint:** anyone whose human test is not green uses the catch-up prompt at the end of the root README, and sets `GUARDRAILS_ENABLED=false` in `.env`.
+**Checkpoint:** anyone whose acceptance test is not green keeps going. In chapter 3 the review panel works on whatever they built, and finding out why it fails is the lesson. If their code is badly broken, they undo it (*Undo every uncommitted change, but keep .env.*), run 2.2 and 2.3 again, and pair with a neighbour meanwhile. Nobody copies code from the final folder.
 
 ---
 
@@ -955,13 +927,15 @@ Put this on screen during the break:
 
 ### 6.1 Read the dataset: you own the answer key (5 min) 🗺️
 
-📋 **PROMPT: copy into Claude Code** · 🗺️ **switch to Plan mode first**
+📋 **PROMPT: copy into Claude Code** · 🗺️ **Plan mode** (it starts with `/plan`)
 
 ```text
-Have a look at evals/policy_questions.json, without changing anything. For each example, give me one line: the customer and their plan, what the question tests, and the clauses it expects. Then tell me which examples need several clauses at once, and why those are the hardest for a search.
+/plan Have a look at evals/policy_questions.json, without changing anything. For each example, give me one line: the customer and their plan, what the question tests, and the clauses it expects. Then tell me which examples need several clauses at once, and why those are the hardest for a search.
 ```
 
 👀 **You will see:** one line per example; the knee, hernia, cataract and Platinum-suite questions need several clauses at once.
+
+👉 **Do:** if Claude asks whether to go ahead with a plan, choose **No, keep planning**. Stay in Plan mode: the next steps only read, and 6.2 plans.
 
 🗣️ **Say:** "Now check two reference answers yourselves. Claude shows you the clause and the reference side by side; you judge them."
 
@@ -976,10 +950,10 @@ Show me clause SLV-2.7 from data/policies/silver.md word for word, next to the r
 
 ### 6.2 Plan the evaluation (7 min) 🗺️
 
-📋 **PROMPT: copy into Claude Code** · 🗺️ **switch to Plan mode first**
+📋 **PROMPT: copy into Claude Code** · 🗺️ **Plan mode** (it starts with `/plan`)
 
 ```text
-I want to evaluate the policy agent, policy_expert, on its own, as LangSmith experiments. Plan it first, don't write code yet.
+/plan I want to evaluate the policy agent, policy_expert, on its own, as LangSmith experiments. Plan it first, don't write code yet.
 
 Put it in a module, evals/policy_expert.py, with an empty evals/__init__.py, and make it run with one command that takes a name for the experiment, for example baseline.
 
@@ -1012,10 +986,12 @@ One thing: the judge must not use get_llm(). If I change MODEL to compare two mo
 
 ### 6.3 Build it (6 min)
 
+👉 **Do:** when the plan is right, approve it: Claude leaves Plan mode and starts building. When it has finished:
+
 📋 **PROMPT: copy into Claude Code**
 
 ```text
-Okay, the plan's approved, build it. Then run the linter and the offline tests and tell me how they went. Don't run the experiment yet.
+Now run the linter and the offline tests and tell me how they went. Don't run the experiment yet.
 ```
 
 🔧 **Claude should run:** `uv run ruff check .` · `uv run pytest`
@@ -1110,10 +1086,10 @@ Let's try another cost cut. Change the number of clauses each policy search retu
 
 🗣️ **Say:** "This time we work loosely: describe the goal, and let three subagents explore in parallel. Loose is fine, *if* this morning's guard rails are around it: you decide, tests prove, the experiment measures."
 
-📋 **PROMPT: copy into Claude Code** · 🗺️ **switch to Plan mode first**
+📋 **PROMPT: copy into Claude Code** · 🗺️ **Plan mode** (it starts with `/plan`)
 
 ```text
-Each search_policy_wording step takes more than a second, but searching 132 clauses in memory should take milliseconds, and we're making far more embedding requests than we have clauses. Find out why, but don't change anything.
+/plan Each search_policy_wording step takes more than a second, but searching 132 clauses in memory should take milliseconds, and we're making far more embedding requests than we have clauses. Find out why, but don't change anything.
 
 Use three Explore subagents in parallel, one per area: the first on src/claim_copilot/config.py and data.py; the second on tools.py and the agents, so specialists.py, supervisor.py, writer.py and compliance.py; and the third on app.py, cli.py and evals/.
 
@@ -1136,6 +1112,8 @@ Then put their findings together in one table: function, what it costs, calls pe
 
 👀 **You will see:** a table of candidates. Expect the vector index (the big one), the model and embedding clients, the customers file, the three agents, and the supervisor, writer and compliance models. A good table also lists what must not be cached.
 
+👉 **Do:** if Claude asks whether to go ahead with a plan, choose **No, keep planning**: you check the table first.
+
 ### 7.3 You decide (4 min)
 
 🗣️ **Say:** "The subagents propose; you decide. Let us check one."
@@ -1157,6 +1135,8 @@ guardrails_enabled() and tracing_enabled() read .env at call time on purpose, an
 🗣️ **Say after:** "The answer key is in the appendix (caching table). The big one is the vector index. The dangerous ones are anything per customer, per conversation, or read at call time."
 
 ### 7.4 Add the caches, and a test that proves one (6 min)
+
+👉 **Do:** switch the mode back with the mode selector under the prompt box, then:
 
 📋 **PROMPT: copy into Claude Code**
 
@@ -1243,10 +1223,10 @@ Send the copilot these three messages, one at a time, and for each one show me t
 
 > "Three tools, each for what it is good at. Presidio finds personal data, and it runs first, so nothing later ever sees the raw number. OpenAI's Moderation API catches harmful content. Guardrails AI is a framework for our own rules, each with a policy: block it, or fix it. And the input guard runs outside the graph: inside it, the raw message would already be in the trace."
 
-📋 **PROMPT: copy into Claude Code** · 🗺️ **switch to Plan mode first**
+📋 **PROMPT: copy into Claude Code** · 🗺️ **Plan mode** (it starts with `/plan`)
 
 ```text
-Let's add input and output guardrails. Plan it first, and only build it once I approve.
+/plan Let's add input and output guardrails. Plan it first, and only build it once I approve.
 
 Here's the design. A new module, src/claim_copilot/guards.py, with check_input(text) and check_output(text, verdict). Each returns a small dataclass: allowed (bool), text, the text to use from here on or the refusal, and notes, plain-words notes of what was done.
 
@@ -1273,10 +1253,12 @@ The libraries are already installed, in the "guardrails" dependency group of pyp
 
 ### 8.3 Build it (5 min, Claude works longer)
 
+👉 **Do:** when the plan is right, approve it: Claude leaves Plan mode and starts building. When it has finished:
+
 📋 **PROMPT: copy into Claude Code**
 
 ```text
-The plan's approved, go ahead and build it, then run /self-verify live.
+Now run /self-verify live.
 ```
 
 ⏳ **While it works:** show `claim-copilot-final/tests/test_guards.py`: the honest questions that must pass ("Can I speak to a claims officer about my mother's knee surgery?", "I CANNOT FIND MY CUSTOMER RECORD ONLINE") next to the attacks that must be blocked.
@@ -1375,7 +1357,7 @@ Okay, stop the web UI.
 🗣️ **Say:** the six habits, each with the moment it appeared today:
 
 1. "**Reproduce first.** 'Signed off by NO, do not send this.'"
-2. "**Own the one test that matters.** You decide it, Claude only saves it, and nobody changes it: the red line in chapter 2, and the reference answers in chapter 6."
+2. "**Own the one test that matters.** You decide what it checks, Claude writes it, you read it, and nobody changes it: the red line in chapter 2, and the reference answers in chapter 6."
 3. "**Plan before you build.** The push-backs in chapters 2, 6 and 8 cost seconds."
 4. "**Do not trust tidy code.** The panel found two serious problems in a carefully written build."
 5. "**Measure changes with experiments.** 'Search once' was 70% cheaper and fifty thousand rupees wrong."
@@ -1399,12 +1381,12 @@ Okay, stop the web UI.
 
 ```
 policyBazaar-multiAgent/
-├── README.md                     what each folder is; setup; chapter conventions; catch-up
+├── README.md                     what each folder is; setup; chapter conventions; what to do if a step goes wrong
 ├── assets/                       the starter's agent graph
 ├── 0-prototype-to-codebase/      self-study: the prototype notebook, the one-page PRD, how the codebase was built from them
 ├── 1-… to 9-gradio-ui/           one folder per chapter: notes, prompts, expected results, reading
 ├── claim-copilot/                the starter: learners open this folder
-└── claim-copilot-final/          the finished version, for reference and catch-up (this guide lives here)
+└── claim-copilot-final/          the finished version, to read and compare with (this guide lives here)
 ```
 
 **The starter** is the notebook as a codebase, with the same behaviour, including its flaws. All six prompts are character-for-character the notebook's (checked by script). The README's *How it behaves* section lists what the copilot promises, with the expected answers; the live tests check it, and the black-box reviewer tests against it alone. `evals/policy_questions.json` holds the 10 hand-written test questions for chapter 6. Everything later chapters need is preinstalled: the `guardrails` and `ui` dependency groups and `openevals` (in `dev`) are installed by default, so even a first `uv run` brings them.
@@ -1477,7 +1459,7 @@ Show me how src/claim_copilot/humans.py differs from the same file in ../claim-c
 | "Moderation is skipped" | No OpenAI key (OpenRouter users): set `MODERATION_API_KEY`. |
 | Only one Guardrails AI fix is applied | `Guard().use(A).use(B)` keeps only B: use `Guard().use(A, B)`. |
 | Port 7860 in use | Ask Claude Code: *Start the web UI on port 7861 instead (set GRADIO_SERVER_PORT=7861).* |
-| A learner is more than one chapter behind | The catch-up prompt at the end of the root README. |
+| A learner is more than one chapter behind | Pair them with a neighbour until the next chapter starts. Don't copy code from the final folder: building it is the point. |
 
 ### D. Questions you will get
 

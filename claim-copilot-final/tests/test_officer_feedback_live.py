@@ -1,4 +1,4 @@
-"""Written by a person, before the AI wrote the feature (the claims officer can push back).
+"""A person decided what this test checks, before the feature existed (the claims officer can push back).
 
 It states what we want, through the public service layer only,
 so it does not care how the feature is built. It failed on the starter code and passes now.

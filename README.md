@@ -19,7 +19,7 @@ The claim copilot is a LangGraph multi-agent system that answers *"Will my claim
 | [`8-guardrails/`](8-guardrails/README.md) | Input and output guardrails: Presidio, the OpenAI Moderation API, Guardrails AI |
 | [`9-gradio-ui/`](9-gradio-ui/README.md) | *(optional)* A web UI |
 | [`claim-copilot/`](claim-copilot/README.md) | **The codebase you work in.** Open this folder in VS Code. |
-| `claim-copilot-final/` | The finished version, for reference and catch-up. Do not work in it. |
+| `claim-copilot-final/` | The finished version, to read and compare with. Don't work in it, and don't copy from it. |
 | `assets/` | Images used in these READMEs |
 
 Each chapter's README has the class notes, the prompts to give Claude Code, what you should see, notes for after class, and further reading.
@@ -82,7 +82,7 @@ Then open the **`claim-copilot`** folder in VS Code (not the outer folder: Claud
 ## How the chapters work
 
 - **Every step is a prompt for Claude Code:** copy the box into the Claude Code panel. Claude runs the commands, and each prompt shows the command it will run, so you always see what happens. One exception, on purpose: in chapter 4 you edit `.env` yourself, because Claude Code is not allowed to read it.
-- 🗺️ means **Plan mode**: Claude reads and plans, but changes nothing until you approve. In VS Code, use the mode indicator under the prompt box or start the message with `/plan`. In a terminal session, `Shift+Tab` (on some Windows terminals, `Alt+M`).
+- 🗺️ means **Plan mode**. Those prompts start with `/plan`, which switches Claude Code to Plan mode as you send them: Claude can read and think, but it can't change any file. Plan mode ends with a question: approve the plan, and Claude starts building, or choose **No, keep planning**. On steps that only explore, always choose No, keep planning (or press `Esc`; pressing `Shift+Tab` at that question approves). To leave Plan mode afterwards, use the mode selector under the prompt box.
 - **New skills and subagents:** a skill you create appears by itself (if it does not, type `/reload-skills`). A subagent you create needs a **new conversation** (the `+` in the Claude Code panel).
 - **Windows:** Claude Code runs every command in its own shell, so the quoting problems of Windows PowerShell never come up.
 
@@ -102,12 +102,12 @@ Then open the **`claim-copilot`** folder in VS Code (not the outer folder: Claud
 | Claude does not see a skill or subagent you just made | skill: type `/reload-skills`; subagent: start a new conversation |
 | a live test fails once | models vary: run it again; if it fails twice, read the failure with Claude |
 
-### If you fall behind
+### If a step goes wrong
 
-Ask Claude Code, in `claim-copilot`:
+Undo it, then run the step's prompts again:
 
 ```text
-Replace my src/, tests/, evals/, docs/, pyproject.toml, uv.lock and CLAUDE.md with the versions in ../claim-copilot-final, and copy ../claim-copilot-final/.claude/agents and ../claim-copilot-final/.claude/skills into my .claude/. Keep my .env. Then run uv sync and uv run pytest.
+Undo every uncommitted change, but keep .env.
 ```
 
-Allow it to read the folder next to yours. If you catch up before chapter 8, set `GUARDRAILS_ENABLED=false` in `.env` until chapter 8. The finished version already contains chapter 7's caches; if you catch up before it, do chapter 7 as a review of those caches.
+If you fall a whole chapter behind, pair with a neighbour and follow on their screen until the next chapter starts. Don't copy code from `claim-copilot-final`: building it yourself, through Claude Code, is the point.
