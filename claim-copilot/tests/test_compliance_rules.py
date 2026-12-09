@@ -39,3 +39,18 @@ def test_an_amount_with_no_calculation_behind_it_is_flagged():
 def test_info_only_answers_are_not_compared_with_an_old_estimate():
     state = {**GOOD, "decision": {"verdict": "info_only", "payable_amount": 0, "cited_clauses": ["SLV-3.2"], "answer": "..."}}
     assert rule_based_issues(state) == []
+
+
+def test_a_send_back_without_a_note_to_the_officer_is_flagged():
+    state = {**GOOD, "officer_feedback": "road accident"}
+    issues = rule_based_issues(state)
+    assert len(issues) == 1 and "note_to_officer" in issues[0]
+
+
+def test_a_send_back_with_a_note_to_the_officer_is_fine():
+    state = {
+        **GOOD,
+        "officer_feedback": "road accident",
+        "decision": {**GOOD["decision"], "note_to_officer": "Waiting period waived."},
+    }
+    assert rule_based_issues(state) == []

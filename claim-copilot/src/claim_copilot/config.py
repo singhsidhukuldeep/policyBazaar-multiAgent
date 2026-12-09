@@ -17,6 +17,12 @@ DATA_DIR = Path(os.environ.get("DATA_DIR") or PROJECT_ROOT / "data")
 PROVIDER = os.environ.get("PROVIDER", "openai").strip().lower()
 MODEL = os.environ.get("MODEL", "gpt-6-luna").strip()
 EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "text-embedding-3-small").strip()
+# Grades the evals in evals/. Its own setting, never derived from MODEL, so changing MODEL cannot move the judge.
+JUDGE_MODEL = os.environ.get("JUDGE_MODEL", "gpt-6-luna").strip()
+
+# The input and output guardrails (guards.py). Moderation uses its own key, or OPENAI_API_KEY; with neither it is skipped.
+GUARDRAILS_ENABLED = os.environ.get("GUARDRAILS_ENABLED", "true").strip().lower() not in ("false", "0", "no", "off")
+MODERATION_API_KEY = (os.environ.get("MODERATION_API_KEY") or os.environ.get("OPENAI_API_KEY") or "").strip()
 
 RECURSION_LIMIT = 30  # the most steps one run of the graph may take; the supervisor watches what is left
 
@@ -50,6 +56,13 @@ def get_llm():
     from langchain_openai import ChatOpenAI
 
     return ChatOpenAI(model=_model_name(MODEL), **_connection())
+
+
+def get_judge_llm():
+    """The model that grades the evals in `evals/`. Same provider and key as the agents, but its own setting."""
+    from langchain_openai import ChatOpenAI
+
+    return ChatOpenAI(model=_model_name(JUDGE_MODEL), **_connection())
 
 
 def get_embeddings():

@@ -22,7 +22,8 @@ Raise an issue only for these problems:
 - The verdict or the amount disagrees with what the claim estimator reported.
 - The answer presents the amount as guaranteed, when it should be presented as an estimate.
 
-Four things are standard practice and are never issues:
+Five things are standard practice and are never issues:
+- Facts under the heading CLAIMS OFFICER FEEDBACK are supported by the conversation. note_to_officer is a private note to that officer, so do not review it as part of the customer's answer.
 - Amounts come only from the claim estimator's calculator. Do not work out an amount yourself, and do not ask the writer for one. A decision without an amount is correct when the estimator found the claim not payable, when the customer still has to supply a detail, or when the team ran out of steps before the estimate was done.
 - The estimator works on stated assumptions when the customer gives no detail: a planned admission happening now, a normal room, and an illness, not an accident. An answer may rely on them.
 - payable_amount is 0 by convention whenever the verdict is info_only, need_more_info or cannot_answer. It does not mean the claim is rejected.
@@ -58,6 +59,10 @@ def rule_based_issues(state: ClaimState) -> list[str]:
         issues.append(
             f"The payable amount is {decision['payable_amount']}, but the calculator returned {estimate['payable_amount']}."
         )
+
+    # A send-back must come back with a note saying what changed, so the officer knows what to look at.
+    if state.get("officer_feedback") and not decision.get("note_to_officer", "").strip():
+        issues.append("A claims officer sent the draft back, but the decision has no note_to_officer saying what changed.")
 
     return issues
 

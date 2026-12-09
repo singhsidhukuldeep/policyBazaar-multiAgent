@@ -15,6 +15,8 @@ from langchain.tools import tool
 
 from claim_copilot.data import get_vector_store, load_customers
 
+CLAUSES_PER_SEARCH = 3  # how many clauses one policy search returns; the evals record it with each experiment
+
 # ---------------------------------------------------------------------------
 # Policy search
 # ---------------------------------------------------------------------------
@@ -28,7 +30,9 @@ def search_policy_wording(query: str, plan_id: Literal["silver", "gold", "platin
         for example "waiting period for joint replacement surgery".
     plan_id: the customer's plan. Clauses from other plans do not apply to them.
     """
-    hits = get_vector_store().similarity_search(query, k=4, filter=lambda doc: doc.metadata["plan_id"] == plan_id)
+    hits = get_vector_store().similarity_search(
+        query, k=CLAUSES_PER_SEARCH, filter=lambda doc: doc.metadata["plan_id"] == plan_id
+    )
     text = "\n\n".join(doc.page_content for doc in hits)
     clause_ids = [doc.metadata["clause_id"] for doc in hits]
     # content (text) goes to the model; the artifact (clause IDs) stays with our code,

@@ -1,6 +1,6 @@
 """The command line: `uv run copilot --help`.
 
-uv run copilot chat --customer CUST-1001        talk to the copilot; a claims officer signs off in the same window
+uv run copilot chat --customer CUST-1001        talk to the copilot; a claims officer approves, edits or sends back in the same window
 uv run copilot ask "question" --customer ID     one question, scriptable (replies can be given as flags)
 uv run copilot customers                        the customers in the demo data
 uv run copilot graph                            the graph as a Mermaid diagram
@@ -13,6 +13,7 @@ import textwrap
 
 from claim_copilot.app import Copilot, Turn
 from claim_copilot.data import load_customers
+from claim_copilot.humans import parse_officer_reply
 
 LINE = "-" * 72
 
@@ -64,10 +65,27 @@ def print_pause(turn: Turn) -> None:
         print(f"  Draft       : {describe_decision(pause['decision'])}")
         print("  Answer      :")
         print(indent(pause["decision"]["answer"], "      "))
+        if pause["decision"].get("note_to_officer"):  # for the officer only; print_final never shows it
+            print("  Note to you :")
+            print(indent(pause["decision"]["note_to_officer"], "      "))
         issues = pause.get("open_issues") or []
         print(f"  Open issues : {'none' if not issues else ''}")
         for issue in issues:
             print(f"      - {issue}")
+    print(LINE)
+
+
+def print_guard_notes(turn: Turn) -> None:
+    if turn.guard_notes:
+        print(f"  Guards        : {'; '.join(turn.guard_notes)}")
+
+
+def print_blocked(turn: Turn) -> None:
+    """A message the guardrails refused: nothing ran, and nothing the customer typed was kept."""
+    print("\n" + LINE)
+    print("BLOCKED")
+    print(indent(turn.refusal or ""))
+    print_guard_notes(turn)
     print(LINE)
 
 
@@ -84,15 +102,44 @@ def print_final(turn: Turn) -> None:
         print("  Answer to the customer:")
         print(indent(decision["answer"], "      "))
     print(f"  Thread        : {turn.thread_id}")
+    print_guard_notes(turn)
     print("=" * 72)
 
 
-def parse_officer_reply(text: str):
-    """The officer types a name, or a JSON object such as {"officer": "R. Menon", "answer": "..."}."""
-    text = text.strip()
-    if text.startswith("{"):
-        return json.loads(text)
-    return text
+def ask_helpful() -> tuple[bool | None, str | None]:
+    """The customer's rating of the answer, typed in the chat window. Enter skips; (None, None) means skipped."""
+    try:
+        answer = input("Was this helpful? (y/n, Enter to skip): ").strip().lower()
+        if answer not in ("y", "yes", "n", "no"):
+            return None, None
+        comment = input("Anything to add? (optional): ").strip()
+    except (EOFError, KeyboardInterrupt):
+        return None, None
+    return answer in ("y", "yes"), comment or None
+
+
+def parse_officer_json(text: str) -> dict:
+    """An officer's reply typed as JSON, for example {"action": "send_back", "officer": "R. Menon", "feedback": "..."}."""
+    try:
+        reply = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise ValueError(f"The officer reply is not valid JSON ({error}).") from error
+    parse_officer_reply(reply)  # raises ValueError with the reason if it is not a valid reply
+    return reply
+
+
+def ask_officer() -> dict:
+    """The claims officer's choice, typed in the chat window."""
+    action = ""
+    while action not in ("approve", "edit", "send_back"):
+        action = input("Claims officer: approve, edit or send_back? ").strip()
+    officer = input("Your name: ").strip()
+    reply = {"action": action, "officer": officer}
+    if action == "edit":
+        reply["answer"] = input("New message for the customer: ").strip()
+    if action == "send_back":
+        reply["feedback"] = input("Feedback for the team: ").strip()
+    return reply
 
 
 # ---------------------------------------------------------------------------
@@ -119,13 +166,31 @@ def cmd_graph(_args) -> int:
 
 
 def cmd_ask(args) -> int:
-    """One question. Pauses are answered from --customer-reply / --officer-reply, in order."""
+    """One question. Pauses are answered from --customer-reply / --officer-reply, in order.
+
+    Exit codes: 0 answered, 2 invalid --officer-reply, 3 still paused, 4 a message was blocked by the guardrails."""
     copilot = Copilot()
     on_message = None if args.json else print_message
     customer_replies, officer_replies = list(args.customer_reply), list(args.officer_reply)
 
     turn = copilot.ask(args.question, customer_id=args.customer, on_message=on_message)
     while turn.status != "answered":
+        if turn.status == "blocked":  # the guardrails refused a message: say so and stop, the graph did not run
+            if args.json:
+                print(
+                    json.dumps(
+                        {
+                            "status": "blocked",
+                            "thread_id": turn.thread_id,
+                            "refusal": turn.refusal,
+                            "guard_notes": turn.guard_notes,
+                        },
+                        indent=2,
+                    )
+                )
+            else:
+                print_blocked(turn)
+            return 4
         if not args.json:
             print_pause(turn)
         if turn.status == "waiting_for_customer" and customer_replies:
@@ -137,7 +202,12 @@ def cmd_ask(args) -> int:
             reply = officer_replies.pop(0)
             if not args.json:
                 print(f"Officer replies: {reply}")
-            turn = copilot.reply_as_officer(turn.thread_id, parse_officer_reply(reply), on_message=on_message)
+            try:
+                officer_reply = parse_officer_json(reply)
+            except ValueError as error:  # leave the thread paused: a bad reply must never act as a sign-off
+                print(f"Invalid --officer-reply, nothing was signed off: {error}", file=sys.stderr)
+                return 2
+            turn = copilot.reply_as_officer(turn.thread_id, officer_reply, on_message=on_message)
         else:
             who = "--customer-reply" if turn.status == "waiting_for_customer" else "--officer-reply"
             if args.json:
@@ -147,9 +217,22 @@ def cmd_ask(args) -> int:
             return 3
 
     if args.json:
-        print(json.dumps({"status": turn.status, "thread_id": turn.thread_id, "decision": turn.decision}, indent=2))
+        print(
+            json.dumps(
+                {
+                    "status": turn.status,
+                    "thread_id": turn.thread_id,
+                    "run_id": turn.run_id,
+                    "guard_notes": turn.guard_notes,
+                    "decision": turn.decision,
+                },
+                indent=2,
+            )
+        )
     else:
         print_final(turn)
+    if args.helpful:
+        copilot.give_feedback(turn.run_id, args.helpful == "yes", args.comment)
     return 0
 
 
@@ -192,15 +275,27 @@ def cmd_chat(args) -> int:
 
         turn = copilot.ask(text, customer_id=customer_id, thread_id=thread_id, on_message=print_message)
         thread_id = turn.thread_id
+        if turn.status == "blocked":
+            print_blocked(turn)
+            continue
         while turn.status != "answered":
             print_pause(turn)
             if turn.status == "waiting_for_customer":
                 reply = input("Customer, your reply: ").strip()
-                turn = copilot.reply_as_customer(thread_id, reply, on_message=print_message)
+                reply_turn = copilot.reply_as_customer(thread_id, reply, on_message=print_message)
+                if reply_turn.status == "blocked":  # still waiting for the customer: ask again
+                    print_blocked(reply_turn)
+                else:
+                    turn = reply_turn
             else:
-                reply = input("Claims officer, type your name to sign off: ").strip()
-                turn = copilot.reply_as_officer(thread_id, parse_officer_reply(reply), on_message=print_message)
+                try:
+                    turn = copilot.reply_as_officer(thread_id, ask_officer(), on_message=print_message)
+                except ValueError as error:  # still paused: ask the officer again, sign nothing off
+                    print(f"Not accepted, nothing was signed off: {error}")
         print_final(turn)
+        helpful, comment = ask_helpful()
+        if helpful is not None:
+            copilot.give_feedback(turn.run_id, helpful, comment)
 
 
 def main(argv=None) -> int:
@@ -210,7 +305,9 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="copilot", description="Chhatri Health Insurance claim copilot")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    chat = commands.add_parser("chat", help="talk to the copilot; a claims officer signs off in the same window")
+    chat = commands.add_parser(
+        "chat", help="talk to the copilot; a claims officer approves, edits or sends back in the same window"
+    )
     chat.add_argument("--customer", default="CUST-1001", help="the logged-in customer (default CUST-1001)")
     chat.set_defaults(func=cmd_chat)
 
@@ -224,8 +321,10 @@ def main(argv=None) -> int:
         "--officer-reply",
         action="append",
         default=[],
-        help="the claims officer's reply to a sign-off request: a name or JSON (repeatable)",
+        help='the claims officer\'s reply, as JSON: {"action": "approve|edit|send_back", "officer": NAME, "answer": ..., "feedback": ...} (repeatable)',
     )
+    ask.add_argument("--helpful", choices=["yes", "no"], help="rate the final answer; recorded in LangSmith when tracing is on")
+    ask.add_argument("--comment", help="a comment with the rating (needs --helpful)")
     ask.add_argument("--json", action="store_true", help="print only the outcome, as JSON")
     ask.set_defaults(func=cmd_ask)
 
@@ -233,6 +332,8 @@ def main(argv=None) -> int:
     commands.add_parser("graph", help="print the graph as a Mermaid diagram").set_defaults(func=cmd_graph)
 
     args = parser.parse_args(argv)
+    if getattr(args, "comment", None) and not args.helpful:
+        parser.error("--comment needs --helpful yes or --helpful no")
     try:
         return args.func(args)
     except RuntimeError as error:  # configuration problems, such as a missing key

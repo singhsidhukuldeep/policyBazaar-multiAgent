@@ -21,4 +21,5 @@ class ClaimState(MessagesState):  # brings `messages`, the team conversation
     decision: dict  # the team's answer, in structured form (see writer.ClaimDecision)
     review_issues: list[str]  # what the compliance reviewer objected to
     revisions: int  # how many times a draft was sent back by the compliance reviewer
+    officer_feedback: str | None  # while an officer's send-back awaits a revised draft; that draft returns to the officer
     remaining_steps: RemainingSteps  # filled in by LangGraph: steps left in this run (read only)

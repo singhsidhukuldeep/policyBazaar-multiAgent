@@ -14,7 +14,9 @@ question  -------> |  supervisor  | <----------------+--------------------+
                  compliance_reviewer
                           |  a rejection, or issues that will not go away
                           v
-                    human_review  (pause)  --->  final decision
+                    human_review  (pause)  --->  final decision   (approve, edit)
+                          |
+                          +--- send back with feedback ---> claim_estimator, and the revised draft returns here
 """
 
 from typing import Literal
@@ -42,8 +44,8 @@ def after_review(state: ClaimState) -> Literal["decision_writer", "human_review"
     """Send the draft back to the writer (at most MAX_REVISIONS times), to a claims officer, or finish."""
     if state["review_issues"]:
         return "decision_writer" if state["revisions"] <= MAX_REVISIONS else "human_review"
-    if state["decision"]["verdict"] == "not_covered":  # every rejection needs a person's sign-off
-        return "human_review"
+    if state["decision"]["verdict"] == "not_covered" or state.get("officer_feedback"):
+        return "human_review"  # every rejection needs a person's sign-off, and so does a draft the officer sent back
     return END
 
 
@@ -68,7 +70,7 @@ def build_graph() -> StateGraph:
     builder.add_conditional_edges("decision_writer", after_draft)
     builder.add_conditional_edges("compliance_reviewer", after_review)
     builder.add_edge("ask_customer", "supervisor")  # with the reply in hand, the team carries on
-    builder.add_edge("human_review", END)  # signed off, so the run is finished
+    # No edge leaves human_review here: its Command ends the run (approve, edit) or sends the draft back to the estimator.
     return builder
 
 

@@ -14,11 +14,12 @@ Guidance for Claude Code in this repository. Read README.md for the full picture
 - Lint and format: `uv run ruff check .`, then `uv run ruff format .` (two commands: Windows PowerShell 5 has no `&&`)
 - Run: `uv run copilot ask "QUESTION" --customer CUST-1001` (add `--json` for machine-readable output)
 - When the copilot pauses, answer it with flags, used in order (each repeatable): `--customer-reply "TEXT"` for the customer, `--officer-reply "REPLY"` for the claims officer. `uv run copilot customers` lists the demo customers; `uv run copilot graph` prints the graph.
+- Measure the policy agent on its own (LangSmith experiment, real model, a few cents): `uv run python evals/policy_expert.py NAME`. It uploads `evals/policy_questions.json` once as the dataset `claim-copilot-policy-agent` and only ever adds new questions. The judge model is `JUDGE_MODEL`, separate from `MODEL`
 - Add a dependency: `uv add NAME` (never pip install)
 
 ## Map
 
-`config.py` (settings from .env) → `data.py` (customers, clause index) → `tools.py` → `specialists.py`, `supervisor.py`, `writer.py`, `compliance.py`, `humans.py` (the nodes) → `graph.py` (wiring and routing) → `app.py` (service layer: `Copilot`) → `cli.py`.
+`config.py` (settings from .env) → `data.py` (customers, clause index) → `tools.py` → `specialists.py`, `supervisor.py`, `writer.py`, `compliance.py`, `humans.py` (the nodes) → `graph.py` (wiring and routing) → `guards.py` (input and output guardrails) → `app.py` (service layer: `Copilot`, which applies the guards) → `cli.py`.
 
 ## Rules
 

@@ -49,6 +49,8 @@ Customers rarely give every detail, and an estimate is still useful to them. Unl
 
 Apart from an exclusion, skip the calculation only if the treatment or the bill amount itself is missing. In that case say what is missing, and do not guess it.
 
+A message under the heading CLAIMS OFFICER FEEDBACK is a claims officer sending an earlier draft back with new facts, for example that the hospitalisation was due to an accident. Treat those facts as true: they override the standard assumptions above and any earlier ESTIMATE, so call the calculator again with inputs that reflect them.
+
 Report under the heading ESTIMATE. List each input you chose with the clause ID that justifies it, then give the calculator's result."""
 
 

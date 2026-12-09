@@ -28,7 +28,9 @@ cited_clauses: the clause IDs your answer actually uses, usually two to five. Ci
 
 answer: write to the customer directly, in plain language, in under 120 words. When money is deducted, explain each deduction with its rupee figure and its clause ID. When the verdict is covered, partially_covered or not_covered, close by making clear that this is an estimate and that the final amount depends on the insurer's assessment of the actual bills and documents. Other verdicts do not need that sentence.
 
-If the compliance reviewer sent your previous draft back, fix exactly what it objected to."""
+If the compliance reviewer sent your previous draft back, fix exactly what it objected to.
+
+CLAIMS OFFICER FEEDBACK: if the conversation holds a message under this heading, a claims officer sent your earlier draft back, and the estimator has re-checked the claim with the officer's facts. Answer the customer's original question again, using the new ESTIMATE and treating the officer's facts as true. Also fill note_to_officer: a short note to that officer saying what changed because of their feedback and why. Otherwise leave note_to_officer empty."""
 
 Verdict = Literal["covered", "partially_covered", "not_covered", "info_only", "need_more_info", "cannot_answer"]
 CLAIM_VERDICTS = ("covered", "partially_covered", "not_covered")  # the verdicts that decide a claim
@@ -41,6 +43,10 @@ class ClaimDecision(BaseModel):
     )
     cited_clauses: list[str] = Field(description="Clause IDs the answer relies on, for example SLV-4.1.")
     answer: str = Field(description="The reply to the customer.")
+    note_to_officer: str = Field(
+        default="",
+        description="Only when a claims officer sent the draft back: what changed because of their feedback. Never shown to the customer.",
+    )
 
 
 def _writer_llm():
@@ -48,5 +54,8 @@ def _writer_llm():
 
 
 def decision_writer(state: ClaimState):
-    decision = _writer_llm().invoke([SystemMessage(WRITER_PROMPT), HumanMessage(get_buffer_string(state["messages"]))])
-    return {"decision": decision.model_dump(), "messages": [AIMessage(decision.answer, name="decision_writer")]}
+    written = _writer_llm().invoke([SystemMessage(WRITER_PROMPT), HumanMessage(get_buffer_string(state["messages"]))])
+    decision = written.model_dump()
+    if not state.get("officer_feedback"):  # a rule that can be written down: the note exists only after a send-back
+        decision["note_to_officer"] = ""
+    return {"decision": decision, "messages": [AIMessage(decision["answer"], name="decision_writer")]}

@@ -5,6 +5,7 @@ so policy ages never drift and the right answer to a test question never changes
 """
 
 import json
+import threading
 
 from langchain_core.documents import Document
 from langchain_core.vectorstores import InMemoryVectorStore
@@ -38,8 +39,28 @@ def load_policy_clauses() -> list[Document]:
     return clauses
 
 
-def get_vector_store() -> InMemoryVectorStore:
-    """Embed every clause and keep the vectors in memory (132 chunks)."""
+def _build_vector_store() -> InMemoryVectorStore:
     store = InMemoryVectorStore(get_embeddings())
-    store.add_documents(load_policy_clauses())
+    store.add_documents(load_policy_clauses())  # one embedding request for every clause
     return store
+
+
+_store: InMemoryVectorStore | None = None
+_store_lock = threading.Lock()
+
+
+def get_vector_store() -> InMemoryVectorStore:
+    """The clause index (132 chunks), embedded once per process, on first use.
+
+    Every search needs the same index, and the customer's plan is applied as a filter at query time, so one store serves
+    everyone. Building it costs a network call (about a second), which is why we must not repeat it on every search.
+    Searches only read it. The lock makes concurrent first calls (the eval runs four at a time) build it once, and a failed
+    build, for example a missing key, is not remembered: the next call tries again. Policy files edited while the process
+    runs are not picked up until it restarts.
+    """
+    global _store
+    if _store is None:
+        with _store_lock:
+            if _store is None:
+                _store = _build_vector_store()
+    return _store

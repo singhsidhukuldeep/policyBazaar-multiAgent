@@ -36,3 +36,8 @@ def test_every_rejection_goes_to_a_claims_officer():
 def test_an_approved_draft_that_pays_something_is_final():
     state = {"decision": decision("partially_covered"), "review_issues": [], "revisions": 0}
     assert after_review(state) == END
+
+
+def test_a_revised_draft_after_a_send_back_returns_to_the_claims_officer_even_when_it_pays():
+    state = {"decision": decision("partially_covered"), "review_issues": [], "revisions": 0, "officer_feedback": "road accident"}
+    assert after_review(state) == "human_review"
